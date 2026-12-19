@@ -32,9 +32,15 @@ Wenn du nach einem Passwort gefragt wirst, nimm dein GitHub-Token (wie bei der R
 4. Nach ein bis zwei Minuten läuft die App unter
    **https://langphysik.github.io/english/**
 
-## 4. Aufs Handy holen
+## 4. Aufs Handy holen (installieren)
 
-Die Adresse im Handy-Browser öffnen und „Zum Home-Bildschirm hinzufügen“ wählen (iPhone: Teilen-Symbol, Android: Menü ⋮). Dann startet English wie eine App.
+Zum Repo gehören dafür auch `manifest.json`, `sw.js` und die Icons (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`).
+
+- **Android / Chrome:** Die Adresse öffnen, Menü ⋮ → **App installieren** (oder „Zum Startbildschirm hinzufügen“).
+- **iPhone (Safari):** Teilen-Symbol → **Zum Home-Bildschirm**.
+- **Computer (Chrome/Edge):** Installieren-Symbol rechts in der Adressleiste.
+
+Die App läuft danach auch offline. Nach einem Update einmal öffnen, schließen und wieder öffnen, dann ist die neue Version da.
 
 ## 5. So benutzt du die App
 
