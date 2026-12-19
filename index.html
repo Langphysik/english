@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#257de0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="English">
+<title>English</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23257de0'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EEN%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f6fa;
+  --surface-1: #ffffff;
+  --surface-2: #eef1f6;
+  --border: #dfe3ea;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --accent: #257de0;
+  --accent-soft: #e3effc;
+  --series-1: #257de0;
+  --grid: #e6e8ec;
+  --good: #008a17;
+  --warn: #c77700;
+  --bad: #d03b3b;
+  --heat-0: #eef1f6;
+  --heat-1: #bcd7f6;
+  --heat-2: #7fb2ec;
+  --heat-3: #3d8be3;
+  --heat-4: #1a5fb0;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #111214;
+    --surface-1: #191919;
+    --surface-2: #232427;
+    --border: #2e3034;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --accent: #338ced;
+    --accent-soft: #16283d;
+    --series-1: #338ced;
+    --grid: #2a2c30;
+    --good: #0aac23;
+    --warn: #e09a1f;
+    --bad: #ec5f5f;
+    --heat-0: #232427;
+    --heat-1: #173a63;
+    --heat-2: #1f5a9c;
+    --heat-3: #338ced;
+    --heat-4: #8cc0f7;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg); color: var(--text-primary);
+  font-size: 16px; line-height: 1.45;
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
+}
+header {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+header h1 { font-size: 22px; margin: 0; letter-spacing: -.3px; }
+header h1 span { color: var(--accent); }
+.hdr-right { display: flex; gap: 10px; align-items: center; }
+.pill { background: var(--surface-1); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.iconbtn { background: none; border: none; font-size: 22px; cursor: pointer; padding: 4px; color: var(--text-primary); }
+main { max-width: 760px; margin: 0 auto; padding: 14px; }
+section.view { display: none; }
+section.view.active { display: block; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+.card h2 { font-size: 17px; margin: 0 0 10px; }
+.card h3 { font-size: 15px; margin: 14px 0 6px; }
+.muted { color: var(--text-secondary); font-size: 14px; }
+.small { font-size: 13px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--surface-2); border-radius: 12px; padding: 12px; }
+.stat .v { font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat .l { font-size: 13px; color: var(--text-secondary); }
+.hero { display: flex; align-items: center; gap: 16px; }
+.hero .flame { font-size: 46px; line-height: 1; }
+.hero .big { font-size: 40px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.bar { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.bar > div { height: 100%; background: var(--accent); border-radius: 999px; transition: width .4s; }
+button, .btn {
+  font: inherit; cursor: pointer; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text-primary); padding: 10px 14px; font-weight: 600;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger { color: var(--bad); }
+button:disabled { opacity: .5; cursor: default; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row.end { justify-content: flex-end; }
+textarea, input[type=text], input[type=number], input[type=search], input[type=date], select {
+  font: inherit; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-1); color: var(--text-primary);
+}
+textarea { min-height: 180px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+label.f { display: block; font-size: 13px; color: var(--text-secondary); margin: 8px 0 4px; }
+nav.tabs {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+  display: grid; grid-template-columns: repeat(6, 1fr);
+  background: var(--surface-1); border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+nav.tabs button {
+  border: none; border-radius: 0; background: none; padding: 8px 2px 9px; font-size: 11px; font-weight: 600;
+  color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative;
+}
+nav.tabs button .ic { font-size: 21px; line-height: 1; }
+nav.tabs button.active { color: var(--accent); }
+.badge { position: absolute; top: 4px; left: 54%; background: var(--bad); color: #fff; border-radius: 999px; font-size: 10px; padding: 1px 5px; min-width: 16px; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.list li:last-child { border-bottom: none; }
+.w-en { font-weight: 700; }
+.w-ex { font-style: italic; color: var(--text-secondary); font-size: 14px; }
+.tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-secondary); margin-right: 4px; white-space: nowrap; }
+.tag.new { background: var(--accent-soft); color: var(--accent); }
+.tag.ok { color: var(--good); }
+.flash { text-align: center; padding: 26px 10px; }
+.flash .front { font-size: 28px; font-weight: 700; margin: 8px 0; }
+.flash .back { font-size: 20px; margin-top: 14px; }
+.flash .ex { font-style: italic; color: var(--text-secondary); margin-top: 8px; }
+.rate { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+.rate button { padding: 12px 4px; font-size: 14px; }
+.rate small { display: block; font-weight: 400; color: var(--text-secondary); font-size: 11px; }
+.wrong { text-decoration: line-through; text-decoration-color: var(--bad); color: var(--text-secondary); }
+.right { color: var(--good); font-weight: 600; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.mile { text-align: center; background: var(--surface-2); border-radius: 12px; padding: 10px 6px; }
+.mile .e { font-size: 30px; }
+.mile .t { font-size: 12px; font-weight: 600; }
+.mile .p { font-size: 11px; color: var(--text-secondary); }
+.mile.locked .e { filter: grayscale(1); opacity: .35; }
+.mile.locked .t { color: var(--text-secondary); }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--text-secondary); font-size: 11px; }
+.tip {
+  position: absolute; pointer-events: none; background: var(--text-primary); color: var(--surface-1);
+  font-size: 12px; padding: 5px 8px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, -110%);
+  display: none; z-index: 5;
+}
+.heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 3px; }
+.heat div { aspect-ratio: 1; border-radius: 3px; background: var(--heat-0); }
+.legend-heat { display: flex; gap: 3px; align-items: center; justify-content: flex-end; margin-top: 6px; }
+.legend-heat i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.catbar { display: grid; grid-template-columns: 110px 1fr 32px; gap: 8px; align-items: center; margin: 6px 0; font-size: 14px; }
+.catbar .b { height: 12px; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 3px; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  background: var(--text-primary); color: var(--surface-1); padding: 12px 18px; border-radius: 14px; z-index: 50;
+  font-weight: 600; box-shadow: 0 6px 24px rgba(0,0,0,.25); max-width: 90%; text-align: center; display: none;
+}
+.empty { text-align: center; padding: 20px 8px; color: var(--text-secondary); }
+.empty .e { font-size: 40px; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { border: none; background: none; padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+.seg button.on { background: var(--surface-1); box-shadow: var(--shadow); }
+pre.prompt { white-space: pre-wrap; background: var(--surface-2); padding: 12px; border-radius: 10px; font-size: 12.5px; max-height: 320px; overflow: auto; }
+.preview li { font-size: 14px; }
+.quote { border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; margin: 10px 0; font-style: italic; }
+.speak { background: none; border: none; padding: 0 4px; font-size: 18px; cursor: pointer; }
+@media (max-width: 420px) {
+  .grid3 { grid-template-columns: 1fr 1fr; }
+  .stat .v { font-size: 22px; }
+  .catbar { grid-template-columns: 90px 1fr 28px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Eng<span>lish</span></h1>
+  <div class="hdr-right">
+    <span class="pill" id="hdrStreak" title="Streak">🔥 0</span>
+    <span class="pill" id="hdrLevel" title="Level">Lv 1</span>
+    <button class="iconbtn" id="btnSettings" aria-label="Einstellungen">⚙️</button>
+  </div>
+</header>
+
+<main>
+  <!-- START -->
+  <section class="view active" id="v-start">
+    <div class="card">
+      <div class="hero">
+        <div class="flame" id="heroFlame">🔥</div>
+        <div style="flex:1">
+          <div class="big" id="heroStreak">0</div>
+          <div class="muted" id="heroStreakTxt">Tage in Folge</div>
+        </div>
+        <div style="text-align:right">
+          <div class="muted small">Bester Streak</div>
+          <div style="font-weight:700;font-size:20px" id="heroBest">0</div>
+        </div>
+      </div>
+      <p id="motivation" style="margin:14px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <h2>Heute</h2>
+      <div id="todayBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>Wochenziel</h2>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <span id="weekTxt"></span><span class="muted" id="weekPct"></span>
+      </div>
+      <div class="bar"><div id="weekBar" style="width:0"></div></div>
+    </div>
+
+    <div class="card">
+      <h2>Dein Englisch in Zahlen</h2>
+      <div class="grid3" id="statGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Level</h2>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <strong id="lvlName"></strong><span class="muted" id="lvlXp"></span>
+      </div>
+      <div class="bar"><div id="lvlBar" style="width:0"></div></div>
+      <p class="muted small" style="margin:8px 0 0">XP gibt es für Gesprächsminuten, neue Wörter, Wiederholungen und Fehler, die du ausgemerzt hast.</p>
+    </div>
+
+    <div class="card" id="lastSessionCard"></div>
+  </section>
+
+  <!-- IMPORT -->
+  <section class="view" id="v-import">
+    <div class="card">
+      <h2>Gespräch importieren</h2>
+      <p class="muted" style="margin-top:0">Lass dir am Ende deines Englischgesprächs im Chat die Zusammenfassung geben und füge sie hier ein. Mehrere Zusammenfassungen auf einmal gehen auch.</p>
+      <textarea id="importText" placeholder="=== ENGLISH-SESSION ===&#10;Datum: 2026-12-19&#10;Dauer: 20&#10;..."></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="btnParse">Prüfen</button>
+        <button id="btnPaste">📋 Aus Zwischenablage</button>
+        <button id="btnExample">Beispiel</button>
+      </div>
+      <div id="importPreview"></div>
+    </div>
+    <div class="card">
+      <h2>Prompt für den Chat</h2>
+      <p class="muted" style="margin-top:0">Diesen Text schickst du am Ende eines Gesprächs an Claude. Dann kommt die Zusammenfassung genau im Format, das die App versteht.</p>
+      <pre class="prompt" id="promptText"></pre>
+      <button id="btnCopyPrompt">📋 Prompt kopieren</button>
+    </div>
+    <div class="card">
+      <h2>Wort von Hand hinzufügen</h2>
+      <label class="f">Englisch</label><input type="text" id="addEn" autocomplete="off">
+      <label class="f">Deutsch</label><input type="text" id="addDe" autocomplete="off">
+      <label class="f">Beispielsatz (optional)</label><input type="text" id="addEx" autocomplete="off">
+      <div class="row end" style="margin-top:10px"><button class="primary" id="btnAddWord">Hinzufügen</button></div>
+    </div>
+  </section>
+
+  <!-- LERNEN -->
+  <section class="view" id="v-learn">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Lernen</h2>
+        <div class="seg" id="learnMode">
+          <button data-m="words" class="on">Wörter</button>
+          <button data-m="mistakes">Fehler</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px" id="dirRow">
+        <span class="muted small">Richtung:</span>
+        <div class="seg" id="dirSeg">
+          <button data-d="en" class="on">EN → DE</button>
+          <button data-d="de">DE → EN</button>
+          <button data-d="mix">Gemischt</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="learnBox"></div>
+  </section>
+
+  <!-- WÖRTER -->
+  <section class="view" id="v-words">
+    <div class="card">
+      <h2 id="wordsTitle">Wortsammlung</h2>
+      <input type="search" id="wordSearch" placeholder="Suchen …">
+      <div class="row" style="margin-top:8px">
+        <div class="seg" id="wordFilter">
+          <button data-f="all" class="on">Alle</button>
+          <button data-f="new">Neu</button>
+          <button data-f="learning">Lernend</button>
+          <button data-f="known">Sitzt</button>
+        </div>
+      </div>
+      <ul class="list" id="wordList" style="margin-top:8px"></ul>
+    </div>
+  </section>
+
+  <!-- FEHLER -->
+  <section class="view" id="v-mistakes">
+    <div class="card">
+      <h2>Deine häufigsten Fehlertypen</h2>
+      <div id="catChart"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Fehlerliste</h2>
+        <div class="seg" id="mistFilter">
+          <button data-f="open" class="on">Offen</button>
+          <button data-f="done">Ausgemerzt</button>
+        </div>
+      </div>
+      <ul class="list" id="mistList" style="margin-top:8px"></ul>
+    </div>
+  </section>
+
+  <!-- ERFOLGE -->
+  <section class="view" id="v-stats">
+    <div class="card">
+      <h2>Aktivität (letzte 20 Wochen)</h2>
+      <div class="heat" id="heat"></div>
+      <div class="legend-heat muted small">weniger <i style="background:var(--heat-0)"></i><i style="background:var(--heat-1)"></i><i style="background:var(--heat-2)"></i><i style="background:var(--heat-3)"></i><i style="background:var(--heat-4)"></i> mehr</div>
+    </div>
+    <div class="card">
+      <h2>Wortschatz-Kurve</h2>
+      <div class="chart" id="vocabChart"></div>
+      <details><summary>Als Tabelle</summary><div id="vocabTable"></div></details>
+    </div>
+    <div class="card">
+      <h2>Gesprächsminuten pro Woche</h2>
+      <div class="chart" id="minChart"></div>
+      <details><summary>Als Tabelle</summary><div id="minTable"></div></details>
+    </div>
+    <div class="card">
+      <h2>Meilensteine</h2>
+      <div class="badges" id="badges"></div>
+    </div>
+    <div class="card">
+      <h2>Alle Gespräche</h2>
+      <ul class="list" id="sessionList"></ul>
+    </div>
+  </section>
+
+  <!-- EINSTELLUNGEN -->
+  <section class="view" id="v-settings">
+    <div class="card">
+      <h2>Ziele</h2>
+      <label class="f">Wochenziel Gesprächsminuten</label>
+      <input type="number" id="setWeekly" min="10" step="5">
+      <label class="f">Tagesziel Wiederholungen</label>
+      <input type="number" id="setDaily" min="5" step="5">
+      <label class="f">Neue Wörter pro Tag ins Training (max.)</label>
+      <input type="number" id="setNewPerDay" min="1" step="1">
+      <div class="row end" style="margin-top:10px"><button class="primary" id="btnSaveSettings">Speichern</button></div>
+    </div>
+    <div class="card">
+      <h2>Backup</h2>
+      <p class="muted" style="margin-top:0">Deine Daten liegen nur in diesem Browser auf diesem Gerät. Mach ab und zu ein Backup, besonders vor einem Handywechsel oder wenn du den Browser-Speicher löschst.</p>
+      <p class="muted small" id="backupInfo"></p>
+      <div class="row">
+        <button class="primary" id="btnExport">⬇️ Backup herunterladen</button>
+        <button id="btnCopyBackup">📋 Backup kopieren</button>
+      </div>
+      <label class="f" style="margin-top:14px">Backup wiederherstellen (Datei wählen oder Text einfügen)</label>
+      <input type="file" id="fileRestore" accept=".json,application/json">
+      <textarea id="restoreText" style="min-height:80px;margin-top:8px" placeholder='{"app":"english", ...}'></textarea>
+      <div class="row" style="margin-top:8px"><button id="btnRestore">Wiederherstellen</button></div>
+    </div>
+    <div class="card">
+      <h2>Zurücksetzen</h2>
+      <p class="muted" style="margin-top:0">Löscht alle Gespräche, Wörter und Fehler in diesem Browser.</p>
+      <button class="danger" id="btnReset">Alle Daten löschen</button>
+    </div>
+    <p class="muted small" style="text-align:center">English · Version 1.0</p>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-v="start" class="active"><span class="ic">🏠</span>Start</button>
+  <button data-v="import"><span class="ic">📥</span>Import</button>
+  <button data-v="learn"><span class="ic">🧠</span>Lernen<span class="badge" id="dueBadge" style="display:none"></span></button>
+  <button data-v="words"><span class="ic">📚</span>Wörter</button>
+  <button data-v="mistakes"><span class="ic">✏️</span>Fehler</button>
+  <button data-v="stats"><span class="ic">🏆</span>Erfolge</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ================= Speicher ================= */
+const KEY = 'english-app-v1';
+const DEFAULTS = () => ({
+  app: 'english', version: 1,
+  settings: { weeklyGoal: 90, dailyReviews: 20, newPerDay: 10 },
+  sessions: [], words: [], mistakes: [],
+  activity: {},          // 'YYYY-MM-DD' -> { reviews, minutes, words, mistakesFixed }
+  milestones: [],        // erreichte Meilenstein-IDs
+  lastBackup: null
+});
+let S = load();
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return DEFAULTS();
+    const d = JSON.parse(raw);
+    const base = DEFAULTS();
+    return Object.assign(base, d, { settings: Object.assign(base.settings, d.settings || {}) });
+  } catch (e) { console.error(e); return DEFAULTS(); }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+/* ================= Hilfen ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => dstr(new Date());
+const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return dstr(d); };
+const diffDays = (a, b) => Math.round((parseD(b) - parseD(a)) / 86400000);
+const fmtD = s => { const d = parseD(s); return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' }); };
+const fmtShort = s => { const d = parseD(s); return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }); };
+const norm = s => String(s || '').toLowerCase().replace(/[.,!?;:"'’]/g, '').replace(/\s+/g, ' ').trim();
+const nf = n => Number(n).toLocaleString('de-DE');
+function mondayOf(s) { const d = parseD(s); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return dstr(d); }
+function act(day) { return S.activity[day] || (S.activity[day] = { reviews: 0, minutes: 0, words: 0, mistakesFixed: 0 }); }
+function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', ms); }
+function speak(text) {
+  if (!('speechSynthesis' in window)) return toast('Sprachausgabe wird hier nicht unterstützt');
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find(v => /^en[-_]GB/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+/* ================= Prompt & Format ================= */
+const PROMPT = `Bitte fasse unser Englischgespräch für meine Lern-App zusammen. Antworte NUR mit dem Block unten, ohne weiteren Text davor oder danach, genau in diesem Format:
+
+=== ENGLISH-SESSION ===
+Datum: JJJJ-MM-TT
+Dauer: <Minuten als Zahl, geschätzt>
+Themen: <Thema 1>, <Thema 2>
+Niveau: <geschätztes Niveau A1–C2>
+Highlight: <ein motivierender Satz auf Deutsch, was heute gut lief>
+
+[Wörter]
+<englisches Wort oder Ausdruck> | <deutsche Bedeutung> | <kurzer englischer Beispielsatz>
+
+[Fehler]
+<mein fehlerhafter Satz> | <korrigierter Satz> | <kurze Erklärung auf Deutsch> | <Kategorie>
+=== ENDE ===
+
+Regeln:
+- [Wörter]: 5 bis 15 Wörter oder Redewendungen, die im Gespräch neu für mich waren, die ich gesucht habe oder die mir weiterhelfen. Keine Grundwörter.
+- [Fehler]: alle echten Fehler, die ich gemacht habe, jeweils mein Originalsatz und die Korrektur. Höchstens 15.
+- Kategorie ist genau eine von: Zeitformen, Präpositionen, Artikel, Wortstellung, Wortwahl, Grammatik, Aussprache, Rechtschreibung, Sonstiges.
+- Jeder Eintrag steht in einer eigenen Zeile, die Teile werden mit | getrennt. Kein | innerhalb der Texte.
+- Wenn es keine Fehler gab, lass den Abschnitt [Fehler] leer.`;
+
+const EXAMPLE = `=== ENGLISH-SESSION ===
+Datum: ${today()}
+Dauer: 20
+Themen: Radfahren, Wochenende
+Niveau: B1
+Highlight: Du hast sehr flüssig von deiner Radtour erzählt und neue Wörter gleich benutzt.
+
+[Wörter]
+to commute | pendeln | I commute to work by bike.
+headwind | Gegenwind | The headwind was brutal today.
+steep | steil | The last climb was really steep.
+to look forward to | sich freuen auf | I'm looking forward to the weekend.
+gear | Gang (Fahrrad) / Ausrüstung | Shift to a lower gear on the climb.
+
+[Fehler]
+I have went there yesterday. | I went there yesterday. | Mit "yesterday" steht Simple Past, nicht Present Perfect. | Zeitformen
+I am interested for cycling. | I am interested in cycling. | "interested in" ist feste Verbindung. | Präpositionen
+=== ENDE ===`;
+
+const KEYS = {
+  date: ['datum', 'date'], minutes: ['dauer', 'minuten', 'duration', 'minutes'],
+  topics: ['themen', 'thema', 'topics', 'topic'], level: ['niveau', 'level'],
+  highlight: ['highlight', 'lob', 'feedback']
+};
+const SECTIONS = { words: ['wörter', 'woerter', 'words', 'vokabeln', 'vocabulary'], mistakes: ['fehler', 'mistakes', 'errors', 'korrekturen'] };
+const CATS = ['Zeitformen', 'Präpositionen', 'Artikel', 'Wortstellung', 'Wortwahl', 'Grammatik', 'Aussprache', 'Rechtschreibung', 'Sonstiges'];
+
+function parseImport(text) {
+  text = text.replace(/\r/g, '').replace(/```[a-z]*\n?/gi, '');
+  const blocks = [];
+  const re = /=+\s*ENGLISH[- ]SESSION\s*=+([\s\S]*?)(?:=+\s*(?:ENDE|END)\s*=+|(?==+\s*ENGLISH[- ]SESSION)|$)/gi;
+  let m;
+  while ((m = re.exec(text))) { if (m[1].trim()) blocks.push(m[1]); }
+  if (!blocks.length && text.trim()) blocks.push(text); // tolerant: ohne Kopfzeile
+  const out = [], warnings = [];
+  blocks.forEach((b, bi) => {
+    const s = { date: today(), minutes: 0, topics: [], level: '', highlight: '', words: [], mistakes: [] };
+    let sec = null;
+    b.split('\n').forEach((line, li) => {
+      let l = line.trim().replace(/^\*\*|\*\*$/g, '');
+      if (!l) return;
+      const sm = l.match(/^(?:\[|#+\s*)\s*([^\]]+?)\s*\]?\s*:?$/);
+      if (sm) {
+        const name = sm[1].toLowerCase();
+        if (SECTIONS.words.includes(name)) { sec = 'words'; return; }
+        if (SECTIONS.mistakes.includes(name)) { sec = 'mistakes'; return; }
+      }
+      if (!sec || !l.includes('|')) {
+        const km = l.match(/^[-*]?\s*([A-Za-zÄÖÜäöü]+)\s*:\s*(.*)$/);
+        if (km) {
+          const k = km[1].toLowerCase(), v = km[2].trim();
+          if (KEYS.date.includes(k)) { const dm = v.match(/(\d{4})-(\d{1,2})-(\d{1,2})/) ; const dm2 = v.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+            if (dm) s.date = `${dm[1]}-${pad(dm[2])}-${pad(dm[3])}`; else if (dm2) s.date = `${dm2[3]}-${pad(dm2[2])}-${pad(dm2[1])}`; else warnings.push(`Datum „${v}“ nicht erkannt, nehme heute.`); sec = null; return; }
+          if (KEYS.minutes.includes(k)) { s.minutes = parseInt(v, 10) || 0; sec = null; return; }
+          if (KEYS.topics.includes(k)) { s.topics = v.split(/[,;]/).map(x => x.trim()).filter(Boolean); sec = null; return; }
+          if (KEYS.level.includes(k)) { s.level = v.replace(/[<>]/g, ''); sec = null; return; }
+          if (KEYS.highlight.includes(k)) { s.highlight = v; sec = null; return; }
+        }
+      }
+      if (sec && l.includes('|')) {
+        const parts = l.replace(/^[-*•\d.)\s]+/, '').split('|').map(x => x.trim());
+        if (sec === 'words' && parts[0]) s.words.push({ en: parts[0], de: parts[1] || '', example: parts[2] || '' });
+        if (sec === 'mistakes' && parts[0] && parts[1]) {
+          let cat = (parts[3] || '').trim();
+          const hit = CATS.find(c => norm(c) === norm(cat));
+          s.mistakes.push({ wrong: parts[0], right: parts[1], note: parts[2] || '', category: hit || (cat ? 'Sonstiges' : 'Sonstiges') });
+        }
+      }
+    });
+    if (!s.words.length && !s.mistakes.length && !s.minutes) warnings.push(`Block ${bi + 1}: nichts erkannt.`);
+    else out.push(s);
+  });
+  return { sessions: out, warnings };
+}
+
+let pending = null;
+function showPreview() {
+  const txt = $('importText').value;
+  const box = $('importPreview');
+  if (!txt.trim()) { box.innerHTML = ''; pending = null; return; }
+  const r = parseImport(txt);
+  pending = r.sessions;
+  if (!r.sessions.length) {
+    box.innerHTML = `<p style="color:var(--bad)">Ich konnte nichts erkennen. Prüfe, ob der Text das Format aus dem Prompt unten hat.</p>`;
+    return;
+  }
+  const existing = new Set(S.words.map(w => norm(w.en)));
+  let h = '';
+  r.sessions.forEach(s => {
+    const dup = S.sessions.some(x => x.date === s.date && x.minutes === s.minutes && x.wordCount === s.words.length && x.mistakeCount === s.mistakes.length);
+    const newW = s.words.filter(w => !existing.has(norm(w.en))).length;
+    h += `<h3>${fmtD(s.date)} · ${s.minutes} min${s.level ? ' · ' + esc(s.level) : ''}</h3>`;
+    if (dup) h += `<p style="color:var(--warn)">⚠️ Dieses Gespräch scheint schon importiert zu sein.</p>`;
+    if (s.topics.length) h += `<div>${s.topics.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>`;
+    h += `<p class="muted small">${s.words.length} Wörter (${newW} neu) · ${s.mistakes.length} Fehler</p>`;
+    h += `<ul class="list preview">` + s.words.map(w => `<li><span class="w-en">${esc(w.en)}</span> – ${esc(w.de)}${existing.has(norm(w.en)) ? ' <span class="tag">schon da</span>' : ''}</li>`).join('') +
+      s.mistakes.map(m => `<li><span class="wrong">${esc(m.wrong)}</span><br><span class="right">${esc(m.right)}</span> <span class="tag">${esc(m.category)}</span></li>`).join('') + `</ul>`;
+  });
+  if (r.warnings.length) h += `<p class="muted small">${r.warnings.map(esc).join('<br>')}</p>`;
+  h += `<div class="row end" style="margin-top:10px"><button id="btnCancelImport">Abbrechen</button><button class="primary" id="btnDoImport">Übernehmen</button></div>`;
+  box.innerHTML = h;
+  $('btnDoImport').onclick = doImport;
+  $('btnCancelImport').onclick = () => { box.innerHTML = ''; pending = null; };
+}
+
+function doImport() {
+  if (!pending) return;
+  let newWords = 0, rep = 0, mist = 0, minutes = 0;
+  pending.forEach(p => {
+    const sid = uid(); const nw0 = newWords;
+    p.words.forEach(w => {
+      const ex = S.words.find(x => norm(x.en) === norm(w.en));
+      if (ex) { ex.seen = (ex.seen || 1) + 1; if (!ex.de && w.de) ex.de = w.de; if (!ex.example && w.example) ex.example = w.example; rep++; }
+      else { S.words.push(newCard(w.en, w.de, w.example, p.date, sid)); newWords++; }
+    });
+    p.mistakes.forEach(m => {
+      const ex = S.mistakes.find(x => norm(x.right) === norm(m.right) && norm(x.wrong) === norm(m.wrong));
+      if (ex) { ex.count++; ex.lastDate = p.date; ex.mastered = false; ex.streak = 0; }
+      else S.mistakes.push({ id: uid(), wrong: m.wrong, right: m.right, note: m.note, category: m.category, date: p.date, lastDate: p.date, count: 1, mastered: false, streak: 0, sessionId: sid });
+      mist++;
+    });
+    S.sessions.push({ id: sid, date: p.date, minutes: p.minutes, topics: p.topics, level: p.level, highlight: p.highlight, wordCount: p.words.length, mistakeCount: p.mistakes.length, newWords: newWords - nw0 });
+    const a = act(p.date); a.minutes += p.minutes; minutes += p.minutes;
+    a.words += p.words.length;
+  });
+  S.sessions.sort((a, b) => a.date.localeCompare(b.date));
+  save();
+  $('importText').value = ''; $('importPreview').innerHTML = ''; pending = null;
+  render();
+  checkMilestones();
+  toast(`✅ ${minutes} min · ${newWords} neue Wörter · ${mist} Fehler gespeichert`);
+  go('start');
+}
+
+/* ================= Spaced Repetition (SM-2, vereinfacht) ================= */
+function newCard(en, de, example, date, sid) {
+  return { id: uid(), en, de, example: example || '', added: date || today(), sessionId: sid || null, ease: 2.5, interval: 0, reps: 0, lapses: 0, due: null, lastReview: null, seen: 1 };
+}
+function status(w) {
+  if (!w.reps) return 'new';
+  if (w.interval >= 21) return 'known';
+  return 'learning';
+}
+const STATUS_TXT = { new: 'neu', learning: 'lernend', known: 'sitzt' };
+function schedule(w, grade) { // 0 nochmal, 1 schwer, 2 gut, 3 leicht
+  const t = today();
+  if (grade === 0) { w.lapses++; w.reps = 0; w.interval = 0; w.ease = Math.max(1.3, w.ease - 0.2); w.due = t; }
+  else {
+    if (grade === 1) { w.interval = w.reps === 0 ? 1 : Math.max(1, Math.round(w.interval * 1.2)); w.ease = Math.max(1.3, w.ease - 0.15); }
+    if (grade === 2) { w.interval = w.reps === 0 ? 1 : w.reps === 1 ? 3 : Math.round(w.interval * w.ease); }
+    if (grade === 3) { w.interval = w.reps === 0 ? 4 : Math.round(Math.max(w.interval, 1) * w.ease * 1.3); w.ease += 0.15; }
+    w.reps++; w.due = addDays(t, w.interval);
+  }
+  w.lastReview = t;
+}
+function previewInterval(w, grade) { const c = Object.assign({}, w); schedule(c, grade); return grade === 0 ? 'gleich' : c.interval === 1 ? '1 Tag' : c.interval + ' Tage'; }
+function newIntroducedToday() { return S.words.filter(w => w.introduced === today()).length; }
+function dueWords() {
+  const t = today();
+  const due = S.words.filter(w => w.reps > 0 || w.lapses > 0 ? (w.due && w.due <= t) : false);
+  const room = Math.max(0, S.settings.newPerDay - newIntroducedToday());
+  const fresh = S.words.filter(w => !w.reps && !w.lapses && !(w.due && w.due > t)).sort((a, b) => a.added.localeCompare(b.added)).slice(0, room);
+  return due.concat(fresh);
+}
+
+/* ================= Lernen ================= */
+let learnMode = 'words', dir = 'en', queue = [], cur = null, revealed = false, sessionDone = 0;
+function startLearn() {
+  revealed = false;
+  if (learnMode === 'words') {
+    queue = shuffle(dueWords());
+  } else {
+    queue = shuffle(S.mistakes.filter(m => !m.mastered)).sort((a, b) => b.count - a.count).slice(0, 10);
+  }
+  sessionDone = 0;
+  next();
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function next() { cur = queue.shift() || null; revealed = false; if (cur && learnMode === 'words') cur._dir = dir === 'mix' ? (Math.random() < .5 ? 'en' : 'de') : dir; drawLearn(); }
+function drawLearn() {
+  const box = $('learnBox');
+  $('dirRow').style.display = learnMode === 'words' ? 'flex' : 'none';
+  if (!cur) {
+    const a = S.activity[today()];
+    const r = a ? a.reviews : 0;
+    if (learnMode === 'words') {
+      const any = S.words.length;
+      box.innerHTML = `<div class="empty"><div class="e">${any ? '🎉' : '📭'}</div>
+        <p><strong>${any ? (sessionDone ? 'Geschafft! Alles für heute wiederholt.' : 'Gerade ist nichts fällig.') : 'Noch keine Wörter.'}</strong></p>
+        <p>${any ? `Heute ${r} Wiederholungen. ${nextDueTxt()}` : 'Importiere dein erstes Gespräch, dann geht es los.'}</p>
+        ${any ? '<button id="btnExtra">Trotzdem üben (5 zufällige)</button>' : ''}</div>`;
+      if ($('btnExtra')) $('btnExtra').onclick = () => { queue = shuffle(S.words).slice(0, 5); queue.forEach(w => w._extra = true); next(); };
+    } else {
+      const open = S.mistakes.filter(m => !m.mastered).length;
+      box.innerHTML = `<div class="empty"><div class="e">${open ? '💪' : '✨'}</div>
+        <p><strong>${open ? (sessionDone ? 'Runde fertig!' : 'Bereit?') : 'Keine offenen Fehler.'}</strong></p>
+        <p>${open ? `${open} Fehler warten noch. Ein Fehler gilt als ausgemerzt, wenn du ihn dreimal hintereinander richtig weißt.` : 'Stark! Neue Fehler kommen mit dem nächsten Import.'}</p>
+        ${open ? '<button class="primary" id="btnMistRound">Runde starten</button>' : ''}</div>`;
+      if ($('btnMistRound')) $('btnMistRound').onclick = startLearn;
+    }
+    return;
+  }
+  const left = queue.length + 1;
+  if (learnMode === 'words') {
+    const w = cur, front = w._dir === 'en' ? w.en : (w.de || '—'), back = w._dir === 'en' ? (w.de || '—') : w.en;
+    box.innerHTML = `<div class="muted small row" style="justify-content:space-between"><span>Noch ${left}</span><span class="tag ${status(w) === 'new' ? 'new' : ''}">${STATUS_TXT[status(w)]}</span></div>
+      <div class="flash">
+        <div class="muted small">${w._dir === 'en' ? 'Was heißt das auf Deutsch?' : 'Wie sagt man das auf Englisch?'}</div>
+        <div class="front">${esc(front)} ${w._dir === 'en' ? `<button class="speak" data-say="${esc(w.en)}">🔊</button>` : ''}</div>
+        ${revealed ? `<div class="back">${esc(back)} ${w._dir === 'de' ? `<button class="speak" data-say="${esc(w.en)}">🔊</button>` : ''}</div>
+          ${w.example ? `<div class="ex">„${esc(w.example)}“ <button class="speak" data-say="${esc(w.example)}">🔊</button></div>` : ''}
+          <div class="rate">
+            <button data-g="0">Nochmal<small>${previewInterval(w, 0)}</small></button>
+            <button data-g="1">Schwer<small>${previewInterval(w, 1)}</small></button>
+            <button data-g="2" class="primary">Gut<small style="color:#fff">${previewInterval(w, 2)}</small></button>
+            <button data-g="3">Leicht<small>${previewInterval(w, 3)}</small></button>
+          </div>` : `<button class="primary" id="btnReveal" style="margin-top:20px;min-width:200px">Aufdecken</button>`}
+      </div>`;
+  } else {
+    const m = cur;
+    box.innerHTML = `<div class="muted small row" style="justify-content:space-between"><span>Noch ${left}</span><span class="tag">${esc(m.category)}</span></div>
+      <div class="flash">
+        <div class="muted small">Dieser Satz hat einen Fehler. Wie ist es richtig?</div>
+        <div class="front" style="font-size:22px">${esc(m.wrong)}</div>
+        ${revealed ? `<div class="back right">${esc(m.right)} <button class="speak" data-say="${esc(m.right)}">🔊</button></div>
+          ${m.note ? `<div class="ex">${esc(m.note)}</div>` : ''}
+          <div class="row" style="justify-content:center;margin-top:16px">
+            <button data-mg="0">😕 Wusste ich nicht</button>
+            <button data-mg="1" class="primary">😎 Wusste ich</button>
+          </div>
+          <div class="muted small" style="margin-top:8px">Richtig in Folge: ${m.streak || 0}/3</div>`
+        : `<button class="primary" id="btnReveal" style="margin-top:20px;min-width:200px">Lösung zeigen</button>`}
+      </div>`;
+  }
+  if ($('btnReveal')) $('btnReveal').onclick = () => { revealed = true; drawLearn(); };
+  box.querySelectorAll('[data-g]').forEach(b => b.onclick = () => rateWord(+b.dataset.g));
+  box.querySelectorAll('[data-mg]').forEach(b => b.onclick = () => rateMistake(+b.dataset.mg));
+}
+function nextDueTxt() {
+  const t = today();
+  const f = S.words.filter(w => w.due && w.due > t).map(w => w.due).sort()[0];
+  return f ? `Nächste Wiederholung: ${diffDays(t, f) === 1 ? 'morgen' : fmtShort(f)}.` : '';
+}
+function rateWord(g) {
+  const w = cur;
+  if (!w.reps && !w.lapses && !w.introduced) w.introduced = today();
+  if (!w._extra || g === 0) schedule(w, g);
+  delete w._extra;
+  const a = act(today()); a.reviews++;
+  sessionDone++;
+  if (g === 0) queue.splice(Math.min(queue.length, 3), 0, w); // gleich nochmal, nach ein paar Karten
+  delete w._dir;
+  save();
+  const goalHit = a.reviews === S.settings.dailyReviews;
+  render(); checkMilestones();
+  if (goalHit) toast(`🎯 Tagesziel erreicht: ${a.reviews} Wiederholungen!`);
+  next();
+}
+function rateMistake(ok) {
+  const m = cur;
+  const a = act(today()); a.reviews++;
+  if (ok) { m.streak = (m.streak || 0) + 1; if (m.streak >= 3) { m.mastered = true; m.masteredDate = today(); a.mistakesFixed++; toast('🏅 Fehler ausgemerzt!'); } }
+  else { m.streak = 0; queue.push(m); }
+  sessionDone++;
+  save(); render(); checkMilestones(); next();
+}
+
+/* ================= Statistik ================= */
+function activeDays() {
+  const s = new Set();
+  Object.entries(S.activity).forEach(([d, a]) => { if (a.reviews || a.minutes) s.add(d); });
+  S.sessions.forEach(x => s.add(x.date));
+  return s;
+}
+function streaks() {
+  const days = activeDays(); const t = today();
+  let cur = 0, d = days.has(t) ? t : addDays(t, -1);
+  while (days.has(d)) { cur++; d = addDays(d, -1); }
+  const sorted = [...days].sort(); let best = 0, run = 0, prev = null;
+  sorted.forEach(x => { run = prev && diffDays(prev, x) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = x; });
+  return { cur, best: Math.max(best, cur), activeToday: days.has(t) };
+}
+function totals() {
+  const minutes = S.sessions.reduce((a, s) => a + (s.minutes || 0), 0);
+  const reviews = Object.values(S.activity).reduce((a, x) => a + (x.reviews || 0), 0);
+  const fixed = S.mistakes.filter(m => m.mastered).length;
+  const known = S.words.filter(w => status(w) === 'known').length;
+  return { minutes, reviews, fixed, known, words: S.words.length, sessions: S.sessions.length, mistakes: S.mistakes.length };
+}
+function xp() { const t = totals(); return t.minutes * 2 + t.words * 5 + t.reviews + t.fixed * 15 + t.known * 5; }
+const LEVELS = ['Starter', 'Explorer', 'Talker', 'Storyteller', 'Conversationalist', 'Debater', 'Wordsmith', 'Fluent Fox', 'Native-ish', 'Legend'];
+function levelInfo() {
+  const x = xp(); let lv = 1, need = 200, floor = 0;
+  while (x >= floor + need) { floor += need; lv++; need = Math.round(need * 1.35); }
+  return { lv, name: LEVELS[Math.min(lv - 1, LEVELS.length - 1)], into: x - floor, need, xp: x };
+}
+function weekMinutes(mon) { const end = addDays(mon, 7); return S.sessions.filter(s => s.date >= mon && s.date < end).reduce((a, s) => a + s.minutes, 0); }
+
+/* ================= Meilensteine ================= */
+function milestoneDefs() {
+  const t = totals(), st = streaks();
+  const M = [];
+  const add = (id, e, title, val, goal) => M.push({ id, e, title, val: Math.min(val, goal), goal, done: val >= goal });
+  add('s1', '🎤', 'Erstes Gespräch', t.sessions, 1);
+  [10, 25, 50, 100].forEach(n => add('s' + n, n >= 50 ? '🎙️' : '💬', `${n} Gespräche`, t.sessions, n));
+  [3, 7, 14, 30, 60, 100, 365].forEach(n => add('st' + n, n >= 30 ? '🌋' : '🔥', `${n} Tage Streak`, st.best, n));
+  [60, 300, 600, 1200, 3000, 6000].forEach(n => add('m' + n, '⏱️', n >= 60 ? `${n / 60} Std. gesprochen` : `${n} min`, t.minutes, n));
+  [25, 50, 100, 250, 500, 1000].forEach(n => add('w' + n, n >= 500 ? '📖' : '📚', `${n} Wörter`, t.words, n));
+  [10, 50, 100, 300].forEach(n => add('k' + n, '🧠', `${n} Wörter sitzen`, t.known, n));
+  [100, 500, 1000, 5000].forEach(n => add('r' + n, '🔁', `${n} Wiederholungen`, t.reviews, n));
+  [1, 10, 25, 50].forEach(n => add('f' + n, '🏅', n === 1 ? 'Erster Fehler ausgemerzt' : `${n} Fehler ausgemerzt`, t.fixed, n));
+  return M;
+}
+function checkMilestones() {
+  const fresh = milestoneDefs().filter(m => m.done && !S.milestones.includes(m.id));
+  if (!fresh.length) return;
+  fresh.forEach(m => S.milestones.push(m.id));
+  save();
+  const m = fresh[fresh.length - 1];
+  setTimeout(() => toast(`${m.e} Meilenstein: ${m.title}!`, 3500), 2700);
+}
+
+/* ================= Rendern ================= */
+function render() {
+  const st = streaks(), t = totals(), L = levelInfo();
+  $('hdrStreak').textContent = `🔥 ${st.cur}`;
+  $('hdrLevel').textContent = `Lv ${L.lv}`;
+  const due = dueWords().length;
+  const db = $('dueBadge'); db.style.display = due ? 'block' : 'none'; db.textContent = due > 99 ? '99+' : due;
+
+  // Start
+  $('heroStreak').textContent = st.cur;
+  $('heroStreakTxt').textContent = st.cur === 1 ? 'Tag in Folge' : 'Tage in Folge';
+  $('heroBest').textContent = st.best;
+  $('heroFlame').style.filter = st.activeToday ? 'none' : 'grayscale(1)';
+  $('motivation').innerHTML = motivation(st, t);
+
+  const a = S.activity[today()] || { reviews: 0, minutes: 0 };
+  const rg = S.settings.dailyReviews;
+  $('todayBox').innerHTML = `
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><span>🔁 Wiederholungen</span><span class="muted">${a.reviews} / ${rg}</span></div>
+    <div class="bar" style="margin-bottom:12px"><div style="width:${Math.min(100, a.reviews / rg * 100)}%"></div></div>
+    <div class="row" style="justify-content:space-between"><span>🧠 Fällige Karten: <strong>${due}</strong></span>
+      <button class="primary" id="btnGoLearn" ${due ? '' : 'disabled'}>${due ? 'Jetzt lernen' : 'Alles erledigt ✓'}</button></div>
+    ${a.minutes ? `<p class="muted small" style="margin:10px 0 0">💬 Heute ${a.minutes} min gesprochen.</p>` : ''}`;
+  $('btnGoLearn').onclick = () => { go('learn'); };
+
+  const mon = mondayOf(today()); const wm = weekMinutes(mon); const wg = S.settings.weeklyGoal;
+  $('weekTxt').innerHTML = `<strong>${wm}</strong> von ${wg} Gesprächsminuten`;
+  $('weekPct').textContent = Math.round(wm / wg * 100) + ' %';
+  $('weekBar').style.width = Math.min(100, wm / wg * 100) + '%';
+  $('weekBar').style.background = wm >= wg ? 'var(--good)' : 'var(--accent)';
+
+  const hours = t.minutes >= 120 ? (t.minutes / 60).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' h' : t.minutes + ' min';
+  $('statGrid').innerHTML = [
+    [hours, 'gesprochen'], [nf(t.sessions), 'Gespräche'], [nf(t.words), 'Wörter gesammelt'],
+    [nf(t.known), 'Wörter sitzen'], [nf(t.reviews), 'Wiederholungen'], [`${t.fixed}/${t.mistakes}`, 'Fehler ausgemerzt']
+  ].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  $('lvlName').textContent = `Level ${L.lv} · ${L.name}`;
+  $('lvlXp').textContent = `${nf(L.into)} / ${nf(L.need)} XP`;
+  $('lvlBar').style.width = (L.into / L.need * 100) + '%';
+
+  const last = S.sessions[S.sessions.length - 1];
+  $('lastSessionCard').innerHTML = last ? `<h2>Letztes Gespräch</h2>
+    <div class="muted small">${fmtD(last.date)} · ${last.minutes} min${last.level ? ' · Niveau ' + esc(last.level) : ''}</div>
+    <div style="margin-top:6px">${(last.topics || []).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>
+    ${last.highlight ? `<div class="quote">${esc(last.highlight)}</div>` : ''}
+    <div class="muted small">${last.wordCount} Wörter · ${last.mistakeCount} Fehler</div>`
+    : `<div class="empty"><div class="e">👋</div><p><strong>Willkommen!</strong></p><p>Führe ein Englischgespräch mit Claude, lass dir am Ende die Zusammenfassung geben und importiere sie.</p><button class="primary" id="btnFirst">Zum Import</button></div>`;
+  if ($('btnFirst')) $('btnFirst').onclick = () => go('import');
+
+  renderWords(); renderMistakes(); renderStats();
+}
+function motivation(st, t) {
+  if (!t.sessions && !t.words) return 'Jedes Gespräch zählt. Fang heute an!';
+  if (!st.activeToday && st.cur > 0) return `⚠️ Dein Streak von <strong>${st.cur} Tagen</strong> läuft heute ab. Ein paar Karten reichen, um ihn zu retten!`;
+  if (!st.activeToday) return 'Heute noch nichts gemacht. Fünf Minuten Wiederholen bringen dich schon weiter.';
+  const msgs = [
+    `Stark! Schon <strong>${t.words}</strong> Wörter in deiner Sammlung.`,
+    `Du hast insgesamt <strong>${t.minutes} Minuten</strong> Englisch gesprochen. Keep it up!`,
+    st.cur >= 3 ? `<strong>${st.cur} Tage</strong> am Stück. Great job!` : 'Well done today! 👏',
+    t.fixed ? `<strong>${t.fixed}</strong> Fehler hast du schon ausgemerzt.` : 'Übe deine Fehler im Lernen-Tab, dann verschwinden sie.'
+  ];
+  return msgs[new Date().getDate() % msgs.length];
+}
+
+let wordFilter = 'all';
+function renderWords() {
+  const q = norm($('wordSearch').value);
+  let ws = S.words.slice().sort((a, b) => b.added.localeCompare(a.added) || a.en.localeCompare(b.en));
+  if (wordFilter !== 'all') ws = ws.filter(w => status(w) === wordFilter);
+  if (q) ws = ws.filter(w => norm(w.en + ' ' + w.de + ' ' + w.example).includes(q));
+  $('wordsTitle').textContent = `Wortsammlung (${S.words.length})`;
+  $('wordList').innerHTML = ws.length ? ws.map(w => `<li data-id="${w.id}">
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+        <div><span class="w-en">${esc(w.en)}</span><button class="speak" data-say="${esc(w.en)}">🔊</button> – ${esc(w.de)}</div>
+        <span class="tag ${status(w) === 'new' ? 'new' : status(w) === 'known' ? 'ok' : ''}">${STATUS_TXT[status(w)]}</span>
+      </div>
+      ${w.example ? `<div class="w-ex">${esc(w.example)}</div>` : ''}
+      <div class="muted small row" style="justify-content:space-between;margin-top:2px"><span>seit ${fmtShort(w.added)}${w.seen > 1 ? ` · ${w.seen}× begegnet` : ''}${w.due && w.reps ? ` · fällig ${fmtShort(w.due)}` : ''}</span>
+      <span><button class="speak small" data-edit="${w.id}" title="Bearbeiten">✏️</button><button class="speak small" data-del="${w.id}" title="Löschen">🗑️</button></span></div>
+    </li>`).join('') : `<li class="empty">${S.words.length ? 'Keine Treffer.' : 'Noch keine Wörter. Sie kommen mit deinem ersten Import.'}</li>`;
+}
+let mistFilter = 'open';
+function renderMistakes() {
+  const open = S.mistakes.filter(m => !m.mastered);
+  const counts = {};
+  open.forEach(m => counts[m.category] = (counts[m.category] || 0) + m.count);
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...entries.map(e => e[1]));
+  $('catChart').innerHTML = entries.length ? entries.map(([c, n]) => `<div class="catbar" title="${esc(c)}: ${n}"><span>${esc(c)}</span><div class="b" style="width:${n / max * 100}%"></div><span class="muted" style="text-align:right">${n}</span></div>`).join('')
+    + `<p class="muted small" style="margin:8px 0 0">Gezählt werden offene Fehler, Wiederholungen mehrfach.</p>`
+    : `<div class="empty">${S.mistakes.length ? '✨ Alle Fehler ausgemerzt!' : 'Noch keine Fehler importiert.'}</div>`;
+  let ms = S.mistakes.filter(m => mistFilter === 'open' ? !m.mastered : m.mastered).sort((a, b) => b.count - a.count || (b.lastDate || '').localeCompare(a.lastDate || ''));
+  $('mistList').innerHTML = ms.length ? ms.map(m => `<li>
+      <div class="wrong">${esc(m.wrong)}</div>
+      <div class="right">✓ ${esc(m.right)} <button class="speak" data-say="${esc(m.right)}">🔊</button></div>
+      ${m.note ? `<div class="muted small">${esc(m.note)}</div>` : ''}
+      <div class="row" style="justify-content:space-between;margin-top:4px">
+        <span><span class="tag">${esc(m.category)}</span>${m.count > 1 ? `<span class="tag" style="color:var(--bad)">${m.count}× gemacht</span>` : ''}<span class="muted small">${fmtShort(m.lastDate || m.date)}</span></span>
+        <span>${m.mastered ? `<button class="speak small" data-reopen="${m.id}" title="Wieder öffnen">↩️</button>` : `<button class="speak small" data-master="${m.id}" title="Als ausgemerzt markieren">✅</button>`}<button class="speak small" data-mdel="${m.id}" title="Löschen">🗑️</button></span>
+      </div></li>`).join('') : `<li class="empty">${mistFilter === 'open' ? 'Keine offenen Fehler.' : 'Noch nichts ausgemerzt. Übe im Lernen-Tab!'}</li>`;
+}
+
+/* ---------- Charts ---------- */
+function renderStats() {
+  // Heatmap
+  const t = today(); const weeks = 20;
+  const start = addDays(mondayOf(t), -(weeks - 1) * 7);
+  let h = '';
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = addDays(start, i);
+    if (d > t) { h += `<div style="visibility:hidden"></div>`; continue; }
+    const a = S.activity[d]; const score = a ? a.minutes + a.reviews * 0.5 : 0;
+    const lvl = score === 0 ? 0 : score < 10 ? 1 : score < 20 ? 2 : score < 40 ? 3 : 4;
+    const txt = a && (a.minutes || a.reviews) ? `${fmtShort(d)}: ${a.minutes} min, ${a.reviews} Wiederholungen` : `${fmtShort(d)}: nichts`;
+    h += `<div style="background:var(--heat-${lvl})" title="${txt}"></div>`;
+  }
+  $('heat').innerHTML = h;
+
+  // Wortschatz-Kurve
+  const byDay = {};
+  S.words.forEach(w => byDay[w.added] = (byDay[w.added] || 0) + 1);
+  const days = Object.keys(byDay).sort();
+  let cum = 0; const pts = days.map(d => ({ d, v: (cum += byDay[d]) }));
+  if (pts.length && pts[pts.length - 1].d < t) pts.push({ d: t, v: cum });
+  lineChart($('vocabChart'), pts, 'Wörter');
+  $('vocabTable').innerHTML = pts.length ? `<table><tr><th>Datum</th><th class="n">Wörter gesamt</th></tr>${pts.map(p => `<tr><td>${fmtD(p.d)}</td><td class="n">${p.v}</td></tr>`).join('')}</table>` : '<p class="muted small">Noch keine Daten.</p>';
+
+  // Minuten pro Woche
+  const mon = mondayOf(t); const bars = [];
+  for (let i = 11; i >= 0; i--) { const m = addDays(mon, -7 * i); bars.push({ d: m, v: weekMinutes(m) }); }
+  barChart($('minChart'), bars, S.settings.weeklyGoal);
+  $('minTable').innerHTML = `<table><tr><th>Woche ab</th><th class="n">Minuten</th></tr>${bars.map(b => `<tr><td>${fmtD(b.d)}</td><td class="n">${b.v}</td></tr>`).join('')}</table>`;
+
+  // Meilensteine
+  const all = milestoneDefs(), shown = new Set();
+  const M = all.filter(m => { const grp = m.id.replace(/\d+$/, ''); if (m.done) return true; if (shown.has(grp)) return false; shown.add(grp); return true; });
+  $('badges').innerHTML = M.map(m => `<div class="mile ${m.done ? '' : 'locked'}" title="${esc(m.title)}"><div class="e">${m.e}</div><div class="t">${esc(m.title)}</div><div class="p">${m.done ? 'erreicht ✓' : `${nf(m.val)} / ${nf(m.goal)}`}</div></div>`).join('');
+
+  // Gespräche
+  $('sessionList').innerHTML = S.sessions.length ? S.sessions.slice().reverse().map(s => `<li>
+      <div class="row" style="justify-content:space-between"><strong>${fmtD(s.date)}</strong><span class="muted small">${s.minutes} min${s.level ? ' · ' + esc(s.level) : ''}</span></div>
+      <div>${(s.topics || []).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>
+      ${s.highlight ? `<div class="muted small" style="font-style:italic;margin-top:4px">${esc(s.highlight)}</div>` : ''}
+      <div class="row" style="justify-content:space-between"><span class="muted small">${s.wordCount} Wörter · ${s.mistakeCount} Fehler</span><button class="speak small" data-sdel="${s.id}" title="Gespräch löschen">🗑️</button></div>
+    </li>`).join('') : '<li class="empty">Noch keine Gespräche.</li>';
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function niceMax(v) { if (v <= 5) return 5; const p = Math.pow(10, Math.floor(Math.log10(v))); const f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function lineChart(el, pts, unit) {
+  if (pts.length < 2) { el.innerHTML = `<div class="empty small">${pts.length ? 'Ab dem zweiten Tag mit neuen Wörtern siehst du hier deine Kurve.' : 'Noch keine Wörter.'}</div>`; return; }
+  const W = Math.max(300, Math.min(700, el.clientWidth || 340)), H = Math.round(W * .5), L = 36, R = 12, T = 12, B = 26;
+  const x0 = parseD(pts[0].d).getTime(), x1 = parseD(pts[pts.length - 1].d).getTime();
+  const ymax = niceMax(pts[pts.length - 1].v);
+  const X = d => L + (parseD(d).getTime() - x0) / Math.max(1, x1 - x0) * (W - L - R);
+  const Y = v => T + (1 - v / ymax) * (H - T - B);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = ymax / 4 * i; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${nf(v)}</text>`; }
+  const ticks = [pts[0].d, pts[Math.floor(pts.length / 2)].d, pts[pts.length - 1].d];
+  [...new Set(ticks)].forEach((d, i, arr) => g += `<text x="${X(d)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === arr.length - 1 ? 'end' : 'middle'}">${fmtShort(d)}</text>`);
+  // Stufenlinie (Wörter kommen in Schüben)
+  let path = `M${X(pts[0].d)},${Y(pts[0].v)}`;
+  for (let i = 1; i < pts.length; i++) path += ` H${X(pts[i].d)} V${Y(pts[i].v)}`;
+  const area = path + ` V${Y(0)} H${X(pts[0].d)} Z`;
+  const lastP = pts[pts.length - 1];
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Wortschatz-Kurve">
+    ${g}<path d="${area}" fill="var(--series-1)" opacity=".12"/>
+    <path d="${path}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="${X(lastP.d)}" cy="${Y(lastP.v)}" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/>
+    <text x="${X(lastP.d) - 8}" y="${Y(lastP.v) - 10}" text-anchor="end" style="fill:var(--text-primary);font-weight:600;font-size:12px">${nf(lastP.v)} ${unit}</text>
+    <line class="xh" y1="${T}" y2="${H - B}" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" style="display:none"/>
+    <circle class="xd" r="5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2" style="display:none"/>
+    <rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" class="hit"/>
+  </svg><div class="tip"></div>`;
+  const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), xh = svg.querySelector('.xh'), xd = svg.querySelector('.xd');
+  const move = ev => {
+    const r = svg.getBoundingClientRect(); const cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width * W;
+    let best = pts[0]; pts.forEach(p => { if (X(p.d) <= cx + 0.5) best = p; });
+    const px = X(best.d), py = Y(best.v);
+    xh.setAttribute('x1', px); xh.setAttribute('x2', px); xh.style.display = ''; xd.setAttribute('cx', px); xd.setAttribute('cy', py); xd.style.display = '';
+    tip.style.display = 'block'; tip.style.left = (px / W * r.width) + 'px'; tip.style.top = (py / H * r.height - 6) + 'px';
+    tip.textContent = `${fmtD(best.d)}: ${nf(best.v)} ${unit}`;
+  };
+  const out = () => { tip.style.display = 'none'; xh.style.display = 'none'; xd.style.display = 'none'; };
+  const hit = svg.querySelector('.hit');
+  hit.addEventListener('mousemove', move); hit.addEventListener('touchstart', move, { passive: true }); hit.addEventListener('touchmove', move, { passive: true });
+  hit.addEventListener('mouseleave', out); hit.addEventListener('touchend', () => setTimeout(out, 1500));
+}
+function barChart(el, bars, goal) {
+  const W = Math.max(300, Math.min(700, el.clientWidth || 340)), H = Math.round(W * .5), L = 36, R = 12, T = 14, B = 26;
+  const ymax = niceMax(Math.max(goal, ...bars.map(b => b.v), 10));
+  const n = bars.length, slot = (W - L - R) / n, bw = Math.min(28, slot - 6);
+  const Y = v => T + (1 - v / ymax) * (H - T - B);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = ymax / 4 * i; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${nf(v)}</text>`; }
+  let b = '';
+  bars.forEach((d, i) => {
+    const x = L + slot * i + (slot - bw) / 2, y = Y(d.v), h = Y(0) - y, r = Math.min(4, h);
+    if (d.v > 0) b += `<path d="M${x},${Y(0)} V${y + r} Q${x},${y} ${x + r},${y} H${x + bw - r} Q${x + bw},${y} ${x + bw},${y + r} V${Y(0)} Z" fill="var(--series-1)" opacity="${d.v >= goal ? 1 : .55}"/>`;
+    b += `<rect x="${L + slot * i}" y="${T}" width="${slot}" height="${H - T - B}" fill="transparent" data-i="${i}" class="hb"/>`;
+    if ((i % 4 === 3 && i < n - 2) || i === n - 1) b += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${i === n - 1 ? 'diese W.' : fmtShort(d.d)}</text>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Minuten pro Woche">${g}
+    <line x1="${L}" x2="${W - R}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="var(--text-secondary)" stroke-dasharray="5 4"/>
+    <text x="${W - R}" y="${Y(goal) - 5}" text-anchor="end">Ziel ${goal} min</text>${b}</svg><div class="tip"></div>`;
+  const svg = el.querySelector('svg'), tip = el.querySelector('.tip');
+  svg.querySelectorAll('.hb').forEach(r => {
+    const show = () => { const i = +r.dataset.i, d = bars[i], rr = svg.getBoundingClientRect();
+      tip.style.display = 'block'; tip.style.left = ((L + slot * i + slot / 2) / W * rr.width) + 'px'; tip.style.top = (Y(d.v) / H * rr.height - 4) + 'px';
+      tip.textContent = `Woche ab ${fmtShort(d.d)}: ${d.v} min${d.v >= goal ? ' ✓' : ''}`; };
+    r.addEventListener('mouseenter', show); r.addEventListener('touchstart', show, { passive: true });
+    r.addEventListener('mouseleave', () => tip.style.display = 'none');
+  });
+}
+
+/* ================= Navigation & Events ================= */
+function go(v) {
+  document.querySelectorAll('section.view').forEach(s => s.classList.toggle('active', s.id === 'v-' + v));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+  if (v === 'learn') startLearn();
+  if (v === 'settings') fillSettings();
+  if (v === 'stats') renderStats();
+  window.scrollTo(0, 0);
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
+$('btnSettings').onclick = () => go('settings');
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.say) { speak(t.dataset.say); return; }
+  if (t.dataset.del) { const w = S.words.find(x => x.id === t.dataset.del); if (w && confirm(`„${w.en}“ löschen?`)) { S.words = S.words.filter(x => x !== w); save(); render(); } }
+  if (t.dataset.edit) editWord(t.dataset.edit);
+  if (t.dataset.master) { const m = S.mistakes.find(x => x.id === t.dataset.master); m.mastered = true; m.masteredDate = today(); act(today()).mistakesFixed++; save(); render(); checkMilestones(); toast('🏅 Ausgemerzt!'); }
+  if (t.dataset.reopen) { const m = S.mistakes.find(x => x.id === t.dataset.reopen); m.mastered = false; m.streak = 0; save(); render(); }
+  if (t.dataset.mdel) { const m = S.mistakes.find(x => x.id === t.dataset.mdel); if (m && confirm('Diesen Fehler löschen?')) { S.mistakes = S.mistakes.filter(x => x !== m); save(); render(); } }
+  if (t.dataset.sdel) {
+    const s = S.sessions.find(x => x.id === t.dataset.sdel);
+    if (s && confirm(`Gespräch vom ${fmtD(s.date)} löschen? Wörter und Fehler aus diesem Gespräch werden mit gelöscht.`)) {
+      S.sessions = S.sessions.filter(x => x !== s);
+      S.words = S.words.filter(w => w.sessionId !== s.id);
+      S.mistakes = S.mistakes.filter(m => m.sessionId !== s.id);
+      const a = S.activity[s.date]; if (a) a.minutes = Math.max(0, a.minutes - s.minutes);
+      save(); render();
+    }
+  }
+});
+function editWord(id) {
+  const w = S.words.find(x => x.id === id); if (!w) return;
+  const li = document.querySelector(`#wordList li[data-id="${id}"]`);
+  li.innerHTML = `<label class="f">Englisch</label><input type="text" value="${esc(w.en)}" class="e-en">
+    <label class="f">Deutsch</label><input type="text" value="${esc(w.de)}" class="e-de">
+    <label class="f">Beispiel</label><input type="text" value="${esc(w.example)}" class="e-ex">
+    <div class="row end" style="margin-top:8px"><button class="e-cancel">Abbrechen</button><button class="primary e-save">Speichern</button></div>`;
+  li.querySelector('.e-cancel').onclick = renderWords;
+  li.querySelector('.e-save').onclick = () => { w.en = li.querySelector('.e-en').value.trim() || w.en; w.de = li.querySelector('.e-de').value.trim(); w.example = li.querySelector('.e-ex').value.trim(); save(); renderWords(); };
+}
+function segs(id, attr, cb) {
+  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cb(b.dataset[attr]); });
+}
+segs('learnMode', 'm', m => { learnMode = m; startLearn(); });
+segs('dirSeg', 'd', d => { dir = d; if (cur && learnMode === 'words') { cur._dir = d === 'mix' ? (Math.random() < .5 ? 'en' : 'de') : d; revealed = false; drawLearn(); } });
+segs('wordFilter', 'f', f => { wordFilter = f; renderWords(); });
+segs('mistFilter', 'f', f => { mistFilter = f; renderMistakes(); });
+$('wordSearch').addEventListener('input', renderWords);
+
+$('btnParse').onclick = showPreview;
+$('btnExample').onclick = () => { $('importText').value = EXAMPLE; showPreview(); };
+$('btnPaste').onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); $('importText').value = t; showPreview(); }
+  catch (e) { toast('Kein Zugriff auf die Zwischenablage. Bitte lang drücken und einfügen.'); }
+};
+$('promptText').textContent = PROMPT;
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(msg); }
+}
+$('btnCopyPrompt').onclick = () => copy(PROMPT, '📋 Prompt kopiert');
+$('btnAddWord').onclick = () => {
+  const en = $('addEn').value.trim(), de = $('addDe').value.trim();
+  if (!en) return toast('Bitte das englische Wort eingeben');
+  if (S.words.some(w => norm(w.en) === norm(en))) return toast('Das Wort ist schon in deiner Sammlung');
+  S.words.push(newCard(en, de, $('addEx').value.trim()));
+  act(today()).words++;
+  save(); render(); checkMilestones();
+  $('addEn').value = $('addDe').value = $('addEx').value = '';
+  toast(`➕ „${en}“ hinzugefügt`);
+};
+
+/* ---------- Einstellungen & Backup ---------- */
+function fillSettings() {
+  $('setWeekly').value = S.settings.weeklyGoal; $('setDaily').value = S.settings.dailyReviews; $('setNewPerDay').value = S.settings.newPerDay;
+  $('backupInfo').textContent = S.lastBackup ? `Letztes Backup: ${fmtD(S.lastBackup)}` : 'Noch kein Backup gemacht.';
+}
+$('btnSaveSettings').onclick = () => {
+  S.settings.weeklyGoal = Math.max(10, +$('setWeekly').value || 90);
+  S.settings.dailyReviews = Math.max(5, +$('setDaily').value || 20);
+  S.settings.newPerDay = Math.max(1, +$('setNewPerDay').value || 10);
+  save(); render(); toast('Gespeichert');
+};
+function backupJSON() { S.lastBackup = today(); save(); return JSON.stringify(S, null, 1); }
+$('btnExport').onclick = () => {
+  const blob = new Blob([backupJSON()], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `english-backup-${today()}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  fillSettings();
+};
+$('btnCopyBackup').onclick = () => { copy(backupJSON(), '📋 Backup kopiert'); fillSettings(); };
+$('fileRestore').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $('restoreText').value = r.result; }; r.readAsText(f); };
+$('btnRestore').onclick = () => {
+  let d; try { d = JSON.parse($('restoreText').value); } catch (e) { return toast('Das ist kein gültiges Backup'); }
+  if (!d || d.app !== 'english' || !Array.isArray(d.words)) return toast('Das ist kein Backup der English-App');
+  if (!confirm(`Backup mit ${d.sessions.length} Gesprächen und ${d.words.length} Wörtern laden? Die aktuellen Daten werden ersetzt.`)) return;
+  const base = DEFAULTS();
+  S = Object.assign(base, d, { settings: Object.assign(base.settings, d.settings || {}) });
+  save(); render(); $('restoreText').value = ''; toast('✅ Backup wiederhergestellt'); go('start');
+};
+$('btnReset').onclick = () => {
+  if (!confirm('Wirklich ALLE Daten löschen? Das kann man nicht rückgängig machen.')) return;
+  if (!confirm('Ganz sicher? Hast du ein Backup?')) return;
+  S = DEFAULTS(); save(); render(); go('start'); toast('Alles gelöscht');
+};
+
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderStats, 200); });
+render();
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+</script>
+</body>
+</html>
