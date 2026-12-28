@@ -50,6 +50,12 @@ Die App läuft danach auch offline. Nach einem Update einmal öffnen, schließen
 4. Täglich im Tab **Lernen** die fälligen Karten wiederholen. Dort kannst du auch auf **Fehler** umschalten und deine Fehler üben. Ein Fehler gilt als ausgemerzt, wenn du ihn dreimal hintereinander richtig weißt.
 5. Im Tab **Erfolge** siehst du Aktivität, Wortschatz-Kurve, Minuten pro Woche und Meilensteine.
 
+**Meine Auswertung** (Aufklappmenü oben auf der Startseite):
+
+- **Strukturzusammenfassung:** deine offenen Fehler, nach Prinzipien geordnet, jeweils mit Beispielsatz.
+- **Tipps:** eine englische Stimme geht deine Fehler durch, mit Pausen zum Nachsprechen.
+- Beides funktioniert ohne Claude. Für Beispielsätze zu deinen Themen: **Prompt mit meinen Fehlern kopieren**, in Claude einfügen, die Antwort dort oder unter **Import** einfügen.
+
 **Streak:** Ein Tag zählt, wenn du ein Gespräch importiert oder mindestens eine Karte wiederholt hast.
 
 **Wichtig:** Die Daten liegen nur im Browser auf dem jeweiligen Gerät. Unter ⚙️ → **Backup herunterladen** regelmäßig sichern. Mit derselben Seite kannst du ein Backup auch auf einem anderen Gerät wiederherstellen.

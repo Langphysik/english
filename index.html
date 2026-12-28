@@ -186,6 +186,20 @@ pre.prompt { white-space: pre-wrap; background: var(--surface-2); padding: 12px;
   .stat .v { font-size: 22px; }
   .catbar { grid-template-columns: 90px 1fr 28px; }
 }
+details.menu { position: relative; margin-bottom: 14px; }
+details.menu > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 13px 16px; border-radius: 16px;
+  background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow); color: var(--text-primary); font-size: 16px; font-weight: 600; }
+details.menu > summary::-webkit-details-marker { display: none; }
+details.menu > summary::after { content: '▾'; color: var(--accent); font-size: 20px; line-height: 1; }
+details.menu[open] > summary::after { transform: rotate(180deg); }
+.menu-items { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 8; background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 28px rgba(0,0,0,.22); }
+.menu-items button { display: block; width: 100%; text-align: left; background: none; border: none; border-radius: 0; padding: 14px 16px; }
+.menu-items button + button { border-top: 1px solid var(--border); }
+.menu-items small { display: block; font-weight: 400; color: var(--text-secondary); font-size: 13px; }
+.formula { background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; margin: 6px 0; font-size: 14px; }
+.tipline { display: block; width: 100%; text-align: left; background: none; border: none; border-left: 3px solid transparent; border-radius: 0 8px 8px 0; padding: 6px 10px; font-weight: 400; }
+.tipline.rep { font-weight: 600; }
+.tipline.now { background: var(--accent-soft); border-left-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -201,6 +215,13 @@ pre.prompt { white-space: pre-wrap; background: var(--surface-2); padding: 12px;
 <main>
   <!-- START -->
   <section class="view active" id="v-start">
+    <details class="menu" id="startMenu">
+      <summary>📋 Meine Auswertung</summary>
+      <div class="menu-items">
+        <button data-go="structure">1. Strukturzusammenfassung<small>Deine Fehler nach Prinzipien, mit Beispielsätzen</small></button>
+        <button data-go="tips">2. Tipps<small>Eine englische Stimme übt deine Fehler mit dir</small></button>
+      </div>
+    </details>
     <div class="card">
       <div class="hero">
         <div class="flame" id="heroFlame">🔥</div>
@@ -244,6 +265,32 @@ pre.prompt { white-space: pre-wrap; background: var(--surface-2); padding: 12px;
     </div>
 
     <div class="card" id="lastSessionCard"></div>
+  </section>
+
+  <!-- STRUKTURZUSAMMENFASSUNG -->
+  <section class="view" id="v-structure">
+    <div class="row" style="margin-bottom:10px"><button data-go="start">‹ Start</button><button data-go="tips">🔊 Zu den Tipps</button></div>
+    <div class="card"><h2>Strukturzusammenfassung</h2><div id="structBox"></div></div>
+    <div class="card">
+      <h2>Noch persönlicher mit Claude</h2>
+      <p class="muted" style="margin-top:0">Optional: Claude schreibt Zusammenfassung und Tipps neu, mit Beispielsätzen zu deinen Themen. Prompt kopieren, in Claude einfügen, Antwort kopieren und hier einfügen.</p>
+      <button data-coachcopy>📋 Prompt mit meinen Fehlern kopieren</button>
+      <textarea id="coachText1" style="min-height:90px;margin-top:10px" placeholder="=== ENGLISH-TIPPS === ..." aria-label="Antwort von Claude"></textarea>
+      <div class="row end" style="margin-top:8px"><button class="primary" data-coachimport="coachText1">Übernehmen</button></div>
+    </div>
+  </section>
+
+  <!-- TIPPS -->
+  <section class="view" id="v-tips">
+    <div class="row" style="margin-bottom:10px"><button data-go="start">‹ Start</button><button data-go="structure">📋 Zur Struktur</button></div>
+    <div class="card"><h2>Tipps zum Anhören</h2><div id="tipsBox"></div></div>
+    <div class="card">
+      <h2>Noch persönlicher mit Claude</h2>
+      <p class="muted" style="margin-top:0">Optional: Claude schreibt Zusammenfassung und Tipps neu, mit Beispielsätzen zu deinen Themen. Prompt kopieren, in Claude einfügen, Antwort kopieren und hier einfügen.</p>
+      <button data-coachcopy>📋 Prompt mit meinen Fehlern kopieren</button>
+      <textarea id="coachText2" style="min-height:90px;margin-top:10px" placeholder="=== ENGLISH-TIPPS === ..." aria-label="Antwort von Claude"></textarea>
+      <div class="row end" style="margin-top:8px"><button class="primary" data-coachimport="coachText2">Übernehmen</button></div>
+    </div>
   </section>
 
   <!-- IMPORT -->
@@ -388,7 +435,7 @@ pre.prompt { white-space: pre-wrap; background: var(--surface-2); padding: 12px;
       <p class="muted" style="margin-top:0">Löscht alle Gespräche, Wörter und Fehler in diesem Browser.</p>
       <button class="danger" id="btnReset">Alle Daten löschen</button>
     </div>
-    <p class="muted small" style="text-align:center">English · Version 1.1</p>
+    <p class="muted small" style="text-align:center">English · Version 1.2</p>
   </section>
 </main>
 
@@ -412,6 +459,7 @@ const DEFAULTS = () => ({
   sessions: [], words: [], mistakes: [],
   activity: {},          // 'YYYY-MM-DD' -> { reviews, minutes, words, mistakesFixed }
   milestones: [],        // erreichte Meilenstein-IDs
+  coach: null,           // Zusammenfassung von Claude: { date, principles, script }
   lastBackup: null
 });
 let S = load();
@@ -443,13 +491,17 @@ const nf = n => Number(n).toLocaleString('de-DE');
 function mondayOf(s) { const d = parseD(s); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return dstr(d); }
 function act(day) { return S.activity[day] || (S.activity[day] = { reviews: 0, minutes: 0, words: 0, mistakesFixed: 0 }); }
 function toast(msg, ms = 2600) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', ms); }
+function utter(text, rate) {
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = rate;
+  const vs = speechSynthesis.getVoices(), v = vs.find(v => /^en[-_]GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang));
+  if (v) u.voice = v;
+  return u;
+}
 function speak(text) {
   if (!('speechSynthesis' in window)) return toast('Sprachausgabe wird hier nicht unterstützt');
+  stopTips();
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = 0.9;
-  const v = speechSynthesis.getVoices().find(v => /^en[-_]GB/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
-  if (v) u.voice = v;
-  speechSynthesis.speak(u);
+  speechSynthesis.speak(utter(text, 0.9));
 }
 
 /* ================= Prompt & Format ================= */
@@ -553,6 +605,11 @@ function parseImport(text) {
 
 let pending = null;
 function showPreview() {
+  if (COACH_RE.test($('importText').value)) { // Tipps-Block von Claude: direkt übernehmen
+    if (!importCoach($('importText').value)) return;
+    $('importText').value = $('importText').value.replace(COACH_RE, '').trim();
+    if (!parseImport($('importText').value).sessions.length) { $('importText').value = ''; $('importPreview').innerHTML = ''; pending = null; go('tips'); return; }
+  }
   const txt = $('importText').value;
   const box = $('importPreview');
   if (!txt.trim()) { box.innerHTML = ''; pending = null; return; }
@@ -741,6 +798,293 @@ function rateMistake(ok) {
   else { m.streak = 0; queue.push(m); }
   sessionDone++;
   save(); render(); checkMilestones(); next();
+}
+
+/* ================= Struktur & Tipps ================= */
+// Jede Regel: Prinzip (deutsch, zum Lesen), say (englisch, zum Vorlesen), ex (Beispielsatz), cats (passende Kategorien), test(d)
+const FREQ = /\b(always|often|never|usually|sometimes|rarely|seldom|normally|also|already|just)\b/;
+const TIMEW = /\b(yesterday|today|tomorrow|tonight|now|later|every (day|week|month|year|morning|evening)|(last|next) \w+|(on )?(mon|tues|wednes|thurs|fri|satur|sun)days?|at the weekend|in the (morning|evening|afternoon))\b/;
+const PAST = /\b(yesterday|\w+ ago|last (night|week|weekend|month|year|summer|winter|spring|autumn|time|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|in (19|20)\d\d)\b/;
+const PREPS = ['in', 'on', 'at', 'to', 'for', 'of', 'with', 'from', 'by', 'about', 'since', 'during', 'over', 'under', 'into', 'until', 'after', 'before', 'through', 'between'];
+const MODAL = "(?:can|could|must|should|would|will|may|might|can't|cannot|couldn't|mustn't|shouldn't|wouldn't|won't)";
+const DO = /^(do|does|did|don't|doesn't|didn't)$/;
+const AUXV = "(?:am|is|are|was|were|have|has|had|do|does|did|can|could|will|would|must|should)";
+const has = (list, re) => list.some(x => re.test(x));
+const sameStem = (a, b) => a !== b && a.slice(0, 3) === b.slice(0, 3);
+const RULES = [
+  { id: 'question', cats: ['Wortstellung', 'Grammatik', 'Zeitformen'], title: 'Fragen brauchen ein Hilfsverb vor dem Subjekt', formula: '(Fragewort) + do / does / did + Subjekt + Grundform?', ex: 'Where did you go yesterday?',
+    say: 'In questions, put do, does or did before the subject. Then use the base form of the verb.',
+    test: d => d.q && (d.same || has(d.add, DO) || (d.r.match(/\b(do|does|did) \w+ \w+/) && has(d.rem, /./) && !d.w.includes(d.r.match(/\b(do|does|did) \w+ \w+/)[0]))) },
+  { id: 'freq', cats: ['Wortstellung'], title: 'Häufigkeitswörter stehen vor dem Vollverb', formula: 'Subjekt + always / often / never + Verb (aber: nach am / is / are)', ex: 'I often ride my bike to work.',
+    say: 'Words like always, often and never go before the main verb.',
+    test: d => d.same && FREQ.test(d.r) && d.r.replace(FREQ, '').replace(/ +/g, ' ').trim() === d.w.replace(FREQ, '').replace(/ +/g, ' ').trim() },
+  { id: 'timeend', cats: ['Wortstellung'], title: 'Ort kommt vor Zeit', formula: 'Subjekt + Verb + Objekt + Ort + Zeit', ex: 'I went to the gym yesterday.',
+    say: 'In English, the place comes before the time. The time goes at the very end or at the very beginning.',
+    test: d => { const t = d.same && d.r.match(TIMEW); return !!t && d.w.replace(t[0], '').replace(/ +/g, ' ').trim() === d.r.replace(t[0], '').replace(/ +/g, ' ').trim(); } },
+  { id: 'svo', cats: ['Wortstellung'], title: 'Zuerst das Subjekt, dann das Verb', formula: '(Zeit) + Subjekt + Verb + Objekt', ex: 'Yesterday I went to work by bike.',
+    say: 'The subject always comes first, and then the verb. This is also true when the sentence starts with a time word like yesterday.',
+    test: d => d.same && !d.q },
+  { id: 'timeto', cats: ['Grammatik', 'Präpositionen', 'Zeitformen'], title: 'Nach „time“ steht „to“ + Grundform', formula: "it's time / have time + to + Grundform (Ausnahme: spend time + -ing)", ex: "It's time to go home.",
+    say: "After it's time and have time, use to plus the base form of the verb.",
+    test: d => { const x = d.r.match(/\btime (?:for \w+ )?to \w+/); return !!x && !d.w.includes(x[0]); } },
+  { id: 'forto', cats: ['Grammatik', 'Präpositionen'], title: '„um zu“ heißt nur „to“, nicht „for to“', formula: 'to + Grundform', ex: 'I ride my bike to stay fit.',
+    say: 'To explain why you do something, just use to plus the base form. Do not say for to.',
+    test: d => /\bfor to\b/.test(d.w) && !/\bfor to\b/.test(d.r) },
+  { id: 'toing', cats: ['Grammatik', 'Präpositionen'], title: 'Nach „look forward to“ und „be used to“ steht die -ing-Form', formula: 'look forward to / be used to + Verb-ing', ex: "I'm looking forward to seeing you.",
+    say: 'After look forward to and be used to, use the I N G form.',
+    test: d => { const x = d.r.match(/\b(forward to|(?:am|is|are|be|get|getting|got|i'm|you're|we're|they're|he's|she's) used to) \w+ing\b/); return !!x && !d.w.includes(x[0]); } },
+  { id: 'since', cats: ['Zeitformen', 'Präpositionen', 'Grammatik'], title: '„seit“ = for (Zeitraum) oder since (Zeitpunkt), mit Present Perfect', formula: 'have / has + 3. Form + for two years / since 2020', ex: 'I have lived here for ten years.',
+    say: 'If something started in the past and is still true, use have or has. Use for with a period of time, and since with a starting point.',
+    test: d => /\b(for|since)\b/.test(d.r) && ((d.add.includes('for') && d.rem.includes('since')) || (d.add.includes('since') && d.rem.some(x => /^(for|from|seit)$/.test(x))) || has(d.add, /^(have|has|been|i've|we've|he's|she's|they've|you've)$/)) },
+  { id: 'if', cats: ['Zeitformen', 'Grammatik'], title: 'Im if-Satz steht kein „will“ oder „would“', formula: 'if + Present, … will … / if + Past, … would …', ex: 'If I had more time, I would travel more.',
+    say: 'Do not use will or would directly in the if part of the sentence.',
+    test: d => /\bif \S+ (?:\S+ )?(will|would)\b/.test(d.w) && !/\bif \S+ (?:\S+ )?(will|would)\b/.test(d.r) },
+  { id: 'past', cats: ['Zeitformen', 'Grammatik'], title: 'Bei einem fertigen Zeitpunkt steht Simple Past', formula: 'yesterday / last week / two days ago → 2. Form (went, saw, did)', ex: 'I went there yesterday.',
+    say: 'With a finished time like yesterday or last week, use the simple past. Do not use have.',
+    test: d => PAST.test(d.r) && (has(d.rem, /^(have|has|i've|we've|he's|she's|they've|you've)$/) || d.add.some(a => d.rem.length && !PREPS.includes(a) && !/^(a|an|the)$/.test(a))) },
+  { id: 'modal', cats: ['Grammatik', 'Zeitformen'], title: 'Nach can, must, should, will steht die Grundform ohne „to“', formula: 'can / must / should / will + Grundform', ex: 'I must finish this today.',
+    say: 'After can, must, should and will, use the base form of the verb, without to.',
+    test: d => { if (new RegExp(`\\b${MODAL} to\\b`).test(d.w) && !new RegExp(`\\b${MODAL} to\\b`).test(d.r)) return true;
+      const a = d.r.match(new RegExp(`\\b(${MODAL}) (\\w+)`)); const b = a && d.w.match(new RegExp(`\\b${a[1]} (\\w+)`)); return !!b && sameStem(a[2], b[1]); } },
+  { id: 'negdo', cats: ['Grammatik', 'Zeitformen'], title: 'Verneinung mit don’t / doesn’t / didn’t + Grundform', formula: "Subjekt + don't / doesn't / didn't + Grundform", ex: "I didn't see him.",
+    say: "To make a sentence negative, use don't, doesn't or didn't, plus the base form of the verb.",
+    test: d => { if (/\b(do|does|did) not\b|\b(don't|doesn't|didn't)\b/.test(d.r) && !/\b(do|does|did) not\b|\b(don't|doesn't|didn't)\b/.test(d.w)) return true;
+      const a = d.r.match(/\b(don't|doesn't|didn't) (\w+)/); const b = a && d.w.match(new RegExp(`${a[1]} (\\w+)`)); return !!b && a[2] !== b[1] && d.add.includes(a[2]) && d.rem.includes(b[1]); } },
+  { id: 'third', cats: ['Grammatik', 'Zeitformen', 'Rechtschreibung'], title: 'He, she, it: das „s“ muss mit', formula: 'he / she / it + Verb + s', ex: 'She works in a school.',
+    say: 'With he, she and it, the verb needs an S at the end.',
+    test: d => (d.add.includes("doesn't") && d.rem.includes("don't")) || (d.add.includes('has') && d.rem.includes('have')) || (d.add.includes('does') && d.rem.includes('do')) ||
+      d.add.some(a => d.rem.some(b => a === b + 's' || a === b + 'es' || a === b.replace(/y$/, 'ies')) && new RegExp(`\\b(he|she|it|who|everyone|everybody|nobody|(?:my|his|her|our|the) \\w+[^s\\W]) (?:(?:always|often|never|usually|sometimes|also|really) )?${a}\\b`).test(d.r)) },
+  { id: 'there', cats: ['Grammatik', 'Wortwahl'], title: '„es gibt“ heißt „there is / there are“', formula: 'there is + Einzahl / there are + Mehrzahl', ex: 'There are many people in the park.',
+    say: 'Use there is for one thing, and there are for more than one thing.',
+    test: d => { const x = d.r.match(/\bthere(?:'s| is| are| was| were)\b/); return !!x && !d.w.includes(x[0]); } },
+  { id: 'gerund', cats: ['Grammatik', 'Präpositionen'], title: 'Nach Präpositionen und Verben wie enjoy steht die -ing-Form', formula: 'in / at / of / without / enjoy / finish + Verb-ing', ex: 'I enjoy riding my bike.',
+    say: 'After words like in, at and without, and after verbs like enjoy and finish, use the I N G form.',
+    test: d => { const x = d.r.match(/\b(enjoy\w*|mind|avoid\w*|finish\w*|keep|kept|suggest\w*|stop\w*|in|at|of|for|by|without|before|after|about) (\w+ing)\b/); return !!x && d.add.includes(x[2]) && d.rem.some(b => sameStem(x[2], b)); } },
+  { id: 'verbto', cats: ['Grammatik', 'Präpositionen'], title: 'Nach want, need, decide, hope steht „to“ + Grundform', formula: 'want / need / decide / hope + (Person) + to + Grundform', ex: 'I want to learn more words.',
+    say: 'After want, need, decide and hope, use to plus the base form of the verb.',
+    test: d => { const x = d.r.match(/\b(want|need|decide|hope|plan|try|like|love|learn|expect)\w* (?:(?:me|you|him|her|us|them) )?to \w+/); return !!x && !d.w.includes(x[0]) && (d.add.includes('to') || d.rem.includes('that') || d.rem.some(b => sameStem(x[0].split(' ').pop(), b))); } },
+  { id: 'future', cats: ['Zeitformen'], title: 'Zukunft braucht „will“ oder „going to“', formula: 'will + Grundform / am, is, are + going to + Grundform', ex: "I'm going to visit my parents tomorrow.",
+    say: 'When you talk about the future, use will or going to.',
+    test: d => has(d.add, /^(will|won't|\w+'ll)$/) || (/\bgoing to\b/.test(d.r) && !/\bgoing to\b/.test(d.w)) },
+  { id: 'ing', cats: ['Zeitformen', 'Grammatik'], title: 'Was gerade passiert, steht in der -ing-Form', formula: 'am / is / are + Verb-ing', ex: "I'm working at the moment.",
+    say: 'For things that are happening right now, use am, is or are, plus the I N G form.',
+    test: d => { const x = d.r.match(/(?:\b(?:am|is|are|was|were)|'(?:m|s|re)) (\w+ing)\b/); return !!x && !d.w.includes(x[0]) && !/^(nothing|something|anything|everything|interesting|boring|exciting|amazing)$/.test(x[1]); } },
+  { id: 'habit', cats: ['Zeitformen', 'Grammatik'], title: 'Gewohnheiten und Tatsachen stehen im Simple Present', formula: 'every day / usually / always → einfache Form', ex: 'I go to work by bike every day.',
+    say: 'For habits and facts, use the simple present, not the I N G form.',
+    test: d => /(?:\b(?:am|is|are)|'(?:m|s|re)) \w+ing\b/.test(d.w) && !/(?:\b(?:am|is|are|was|were|been)|'(?:m|s|re)) \w+ing\b/.test(d.r) && has(d.rem, /ing$/) },
+  { id: 'compare', cats: ['Grammatik', 'Wortwahl'], title: 'Vergleiche: -er oder more, dann „than“', formula: 'kurz: faster than / lang: more expensive than', ex: 'My new bike is faster than the old one.',
+    say: 'To compare two things, use than. Short words get E R. Long words get more.',
+    test: d => d.add.includes('than') || (/\bthan\b/.test(d.r) && (has(d.add, /er$/) || has(d.rem, /^more$/) || d.add.includes('more'))) },
+  { id: 'adverb', cats: ['Grammatik', 'Wortwahl'], title: 'Wie man etwas tut: Adverb mit -ly', formula: 'Verb + Adverb (quickly, carefully; good → well)', ex: 'You speak English very well.',
+    say: 'When you describe how you do something, use an adverb. Quick becomes quickly, and good becomes well.',
+    test: d => (d.add.includes('well') && d.rem.includes('good')) || d.add.some(a => /ly$/.test(a) && d.rem.some(b => a.slice(0, 4) === b.slice(0, 4))) },
+  { id: 'muchmany', cats: ['Grammatik', 'Wortwahl'], title: 'many für Zählbares, much für Unzählbares', formula: 'many / few + Mehrzahl, much / little + Unzählbares', ex: "I don't have much time, but I have many ideas.",
+    say: 'Use many for things you can count, and much for things you cannot count.',
+    test: d => has(d.add, /^(much|many|few|little|less|fewer)$/) && has(d.rem, /^(much|many|few|little|less|fewer)$/) },
+  { id: 'who', cats: ['Grammatik', 'Wortwahl'], title: 'who für Menschen, which für Dinge', formula: 'Person + who / Sache + which (oder that)', ex: 'I have a friend who lives in London.',
+    say: 'Use who for people, and which for things.',
+    test: d => has(d.add, /^(who|which|that)$/) && has(d.rem, /^(who|which|what)$/) },
+  { id: 'plural', cats: ['Grammatik', 'Rechtschreibung'], title: 'Mehrzahl und unzählbare Wörter', formula: 'two dogs, many friends, aber: information, advice (ohne s)', ex: 'I met two old friends.',
+    say: 'After numbers and words like many, use the plural. But words like information and advice never take an S.',
+    test: d => d.add.some(a => d.rem.some(b => a + 's' === b || (a === b + 's' && new RegExp(`\\b(two|three|four|five|six|seven|eight|nine|ten|\\d+|many|some|these|those|few|several|all) (?:\\w+ )?${a}\\b`).test(d.r)))) },
+  { id: 'friends', cats: ['Wortwahl'], title: 'Falsche Freunde', formula: 'become ≠ bekommen (get), chef ≠ Chef (boss), actual ≠ aktuell (current)', ex: 'I got a new bike for my birthday.',
+    say: 'Be careful with false friends. These words look like German words, but they mean something different.',
+    test: d => has(d.rem, /^(become|became|becomes|chef|actual|actually|eventually|sensible|handy|gift|brave|spend|map|note|mean)$/) },
+  { id: 'makedo', cats: ['Wortwahl'], title: 'make, do oder take? Als feste Paare lernen', formula: 'take a photo, do sport, make a decision', ex: 'I took a photo of the mountains.',
+    say: 'Learn make, do and take together with their noun. For example: take a photo, do sports, make a decision.',
+    test: d => has(d.add, /^(make|makes|made|making|do|does|did|doing|take|takes|took|taking|have|had|go|went)$/) && has(d.rem, /^(make|makes|made|making|do|does|did|doing|take|takes|took|taking)$/) },
+  { id: 'timeprep', cats: ['Präpositionen'], title: 'Zeitangaben: at, on, in', formula: 'at + Uhrzeit, on + Tag, in + Monat / Jahr', ex: 'We meet on Friday at eight.',
+    say: 'Use at for a time, on for a day, and in for a month or a year.',
+    test: d => { const x = d.r.match(/\b(on (?:mon|tues|wednes|thurs|fri|satur|sun)days?|at (?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|night|the weekend)|in (?:january|february|march|april|may|june|july|august|september|october|november|december|summer|winter|spring|autumn|\d{4}|the (?:morning|evening|afternoon)))\b/); return !!x && !d.w.includes(x[0]); } },
+  { id: 'prep', cats: ['Präpositionen'], title: 'Feste Verbindungen mit Präposition', formula: 'interested in, good at, listen to, depend on, wait for', ex: "I'm interested in cycling.",
+    say: 'Learn the preposition together with the word before it, as one little package.',
+    test: d => d.add.length + d.rem.length > 0 && d.add.concat(d.rem).every(x => PREPS.includes(x)) },
+  { id: 'aan', cats: ['Artikel'], title: '„an“ vor Vokal-Lauten, sonst „a“', formula: 'an apple, an hour / a bike, a university', ex: 'It took me an hour.',
+    say: 'Use an before a vowel sound, and a before all other sounds.',
+    test: d => (d.add.includes('an') && d.rem.includes('a')) || (d.add.includes('a') && d.rem.includes('an')) },
+  { id: 'nothe', cats: ['Artikel'], title: 'Allgemeines steht ohne „the“', formula: 'I like music. / Life is good. / go to work', ex: 'I love music.',
+    say: 'When you talk about things in general, do not use the.',
+    test: d => d.rem.includes('the') && !d.add.includes('the') && d.add.concat(d.rem).every(x => /^(a|an|the)$/.test(x)) },
+  { id: 'article', cats: ['Artikel'], title: 'Einzahl braucht einen Begleiter', formula: 'a / an / the / my + zählbares Wort (auch bei Berufen: I am a teacher)', ex: 'My sister is a teacher.',
+    say: 'A single thing needs a little word in front of it, like a, the or my. This is also true for jobs.',
+    test: d => d.add.length > 0 && d.add.concat(d.rem).every(x => /^(a|an|the)$/.test(x)) }
+];
+// Auffangregeln, falls keine genaue Regel passt
+const FALLBACK = {
+  'Zeitformen': { title: 'Die Zeitform passt zum Zeitwort', formula: 'every day → do / now → am doing / yesterday → did / since → have done', ex: 'I usually walk, but today I am driving.', say: 'Look at the time word in your sentence. It tells you which tense you need.' },
+  'Präpositionen': RULES.find(r => r.id === 'prep'),
+  'Artikel': { title: 'a für Neues, the für Bekanntes', formula: 'a bike (irgendeins) → the bike (genau dieses)', ex: 'I bought a bike. The bike is red.', say: 'Use a when something is new, and the when we already know which one.' },
+  'Wortstellung': RULES.find(r => r.id === 'svo'),
+  'Wortwahl': { title: 'Ganze Ausdrücke lernen, nicht Wort für Wort übersetzen', formula: 'Wort + typischer Begleiter = ein Paket', ex: "Let's take a break.", say: 'Do not translate word by word from German. Learn the whole phrase.' },
+  'Grammatik': { title: 'Satzbau und Verbform prüfen', formula: 'Wer? + tut (richtige Form) + was?', ex: 'She likes her new job.', say: 'Check two things: who is doing it, and does the verb have the right form?' },
+  'Aussprache': { title: 'Aussprache: hören und laut nachsprechen', formula: 'hören → nachsprechen → im ganzen Satz sagen', ex: 'I think it is worth it.', say: 'Listen first, then say the whole sentence out loud.' },
+  'Rechtschreibung': { title: 'Schreibweise merken', formula: 'I immer groß, Wochentage und Sprachen groß', ex: 'On Monday I speak English.', say: 'Always write I, days and languages with a capital letter, and practise tricky words by writing them down.' },
+  'Sonstiges': { title: 'Weitere Verbesserungen', formula: 'korrigierten Satz dreimal laut sagen', ex: 'Practice makes perfect.', say: 'Say the corrected sentence out loud three times. That makes it stick.' }
+};
+function diffTokens(m) {
+  const cl = s => String(s || '').toLowerCase().replace(/[’‘`]/g, "'").replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  const w = cl(m.wrong), r = cl(m.right), rem = w.split(' ').filter(Boolean), add = [];
+  r.split(' ').filter(Boolean).forEach(t => { const i = rem.indexOf(t); if (i >= 0) rem.splice(i, 1); else add.push(t); });
+  return { w, r, add, rem, same: !add.length && !rem.length && w !== r, q: /\?\s*$/.test(m.right) };
+}
+function ruleFor(m) {
+  const d = diffTokens(m), hits = RULES.filter(r => r.test(d));
+  const hit = hits.find(r => r.cats.includes(m.category));
+  if (hit) return hit;
+  if (hits.length && ['Sonstiges', 'Grammatik'].includes(m.category)) return hits[0];
+  return FALLBACK[m.category] || FALLBACK.Sonstiges;
+}
+function principles() { // offene Fehler nach Prinzip gruppiert, häufigste zuerst
+  const map = new Map();
+  S.mistakes.filter(m => !m.mastered).forEach(m => {
+    const r = ruleFor(m);
+    if (!map.has(r)) map.set(r, { rule: r, items: [], n: 0 });
+    const g = map.get(r); g.items.push(m); g.n += m.count || 1;
+  });
+  const gs = [...map.values()];
+  gs.forEach(g => g.items.sort((a, b) => b.count - a.count || (b.lastDate || '').localeCompare(a.lastDate || '')));
+  return gs.sort((a, b) => b.n - a.n);
+}
+
+let source = 'claude'; // welche Fassung angezeigt wird, falls eine von Claude importiert ist
+function sourceBar() {
+  if (!S.coach) return '';
+  const on = source === 'claude';
+  const newer = S.mistakes.filter(m => !m.mastered && (m.lastDate || m.date) > S.coach.date).length;
+  return `<div class="row" style="margin-bottom:10px"><div class="seg"><button data-src="claude" class="${on ? 'on' : ''}">Von Claude</button><button data-src="app" class="${on ? '' : 'on'}">Automatisch</button></div>
+    ${on ? `<span class="muted small">Stand ${fmtShort(S.coach.date)}${newer ? ` · ${newer} neue Fehler seitdem` : ''}</span>` : ''}</div>`;
+}
+const useCoach = part => !!(S.coach && source === 'claude' && S.coach[part].length);
+const noMistakes = () => `<div class="empty"><div class="e">${S.mistakes.length ? '✨' : '📭'}</div><p>${S.mistakes.length ? 'Alle Fehler ausgemerzt! Neue kommen mit dem nächsten Import.' : 'Noch keine Fehler importiert. Sie kommen mit deinem ersten Gespräch.'}</p></div>`;
+const sayBtn = t => `<button class="speak" data-say="${esc(t)}" aria-label="Vorlesen">🔊</button>`;
+
+function renderStructure() {
+  const item = (i, title, n, formula, ex, body) => `<li><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><strong>${i + 1}. ${esc(title)}</strong>${n ? `<span class="tag">${n}×</span>` : ''}</div>
+    ${formula ? `<div class="formula">${esc(formula)}</div>` : ''}
+    ${ex ? `<div><span class="muted small">Beispiel:</span> ${esc(ex)} ${sayBtn(ex)}</div>` : ''}${body}</li>`;
+  const mine = m => `<div style="margin-top:6px"><span class="wrong">${esc(m.wrong)}</span><br><span class="right">✓ ${esc(m.right)}</span> ${sayBtn(m.right)}</div>`;
+  let h;
+  if (useCoach('principles')) h = S.coach.principles.map((p, i) => item(i, p.title, 0, p.formula, p.ex, p.wrong && p.right ? mine(p) : '')).join('');
+  else h = principles().map((g, i) => item(i, g.rule.title, g.n, g.rule.formula, g.rule.ex,
+    `<details><summary>${g.items.length === 1 ? 'Dein Fehler' : `Deine ${g.items.length} Fehler`} dazu</summary>${g.items.map(mine).join('')}</details>`)).join('');
+  $('structBox').innerHTML = sourceBar() + (h ? `<ol class="list">${h}</ol>` : noMistakes());
+}
+
+/* ---------- Tipps: gesprochener Coach ---------- */
+const endDot = s => /[.!?]$/.test(s.trim()) ? s.trim() : s.trim() + '.';
+function autoScript() { // Zeilen: { t: Text, rep: danach Pause zum Nachsprechen }
+  const gs = principles().slice(0, 5); if (!gs.length) return [];
+  const L = [], say = (t, rep) => L.push({ t: endDot(t), rep: !!rep });
+  const ord = ['First', 'Second', 'Third', 'Fourth', 'Fifth'];
+  say('Hello! Here are your personal English tips');
+  say(gs.length === 1 ? 'Today we look at one important point' : `Today we look at your ${gs.length} most important points`);
+  gs.forEach((g, i) => {
+    say(`${ord[i]}. ${g.rule.say}`);
+    g.items.slice(0, 2).forEach((m, k) => {
+      say(`${k ? 'You also said' : 'You said'}: ${m.wrong}`);
+      say('Better, and now repeat after me');
+      say(m.right, true);
+    });
+    say('Here is one more example. Repeat after me');
+    say(g.rule.ex, true);
+  });
+  const ex = S.words.filter(w => w.example).slice(-3);
+  if (ex.length) { say('Now three sentences with your own words. Repeat after me'.replace('three sentences', ex.length === 1 ? 'one sentence' : `${ex.length === 2 ? 'two' : 'three'} sentences`)); ex.forEach(w => say(w.example, true)); }
+  say('Well done! Listen again tomorrow, and use one of these sentences in your next conversation');
+  return L;
+}
+let script = [], pos = 0, playing = false, playId = 0, playTimer = null;
+function renderTips() {
+  stopTips(); pos = 0;
+  script = useCoach('script') ? S.coach.script : autoScript();
+  $('tipsBox').innerHTML = sourceBar() + (script.length ? `
+    <div class="row"><button class="primary" id="btnPlay" style="min-width:130px">▶️ Anhören</button><button id="btnRestart">⏮️ Von vorn</button>
+      <div class="seg" id="tipRate">${[[0.7, 'Langsam'], [0.9, 'Normal'], [1.05, 'Schnell']].map(([v, l]) => `<button data-r="${v}" class="${(S.settings.tipRate || 0.9) === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    <p class="muted small">Nach den Sätzen mit 🗣️ ist eine Pause zum Nachsprechen. Tippe auf eine Zeile, um dort weiterzuhören.</p>
+    <div id="tipLines">${script.map((l, i) => `<button class="tipline${l.rep ? ' rep' : ''}" data-line="${i}">${l.rep ? '🗣️ ' : ''}${esc(l.t)}</button>`).join('')}</div>` : noMistakes());
+  if (!script.length) return;
+  $('btnPlay').onclick = () => playing ? stopTips() : playTips();
+  $('btnRestart').onclick = () => { pos = 0; playTips(); };
+  $('tipLines').onclick = e => { const b = e.target.closest('[data-line]'); if (b) { pos = +b.dataset.line; playTips(); } };
+  $('tipRate').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; S.settings.tipRate = +b.dataset.r; save();
+    $('tipRate').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); if (playing) playTips(); };
+}
+function stopTips() {
+  playId++; clearTimeout(playTimer);
+  if (playing) speechSynthesis.cancel();
+  playing = false;
+  if ($('btnPlay')) $('btnPlay').textContent = pos ? '▶️ Weiter' : '▶️ Anhören';
+}
+function playTips() {
+  if (!('speechSynthesis' in window)) return toast('Sprachausgabe wird hier nicht unterstützt');
+  stopTips(); playing = true; $('btnPlay').textContent = '⏸️ Pause';
+  const id = playId;
+  const step = () => {
+    if (id !== playId) return;
+    if (pos >= script.length) { pos = 0; stopTips(); markLine(-1); return; }
+    const l = script[pos], rate = S.settings.tipRate || 0.9; markLine(pos);
+    const u = utter(l.t, rate);
+    u.onend = () => { if (id !== playId) return; pos++; playTimer = setTimeout(step, l.rep ? 1500 + l.t.length * 70 / rate : 350); };
+    u.onerror = () => { if (id !== playId) return; stopTips(); toast('Die Sprachausgabe wurde unterbrochen'); };
+    playTips._u = u; // Referenz halten, sonst bleibt onend in Chrome manchmal aus
+    speechSynthesis.speak(u);
+  };
+  step();
+}
+function markLine(i) {
+  document.querySelectorAll('.tipline').forEach((b, k) => b.classList.toggle('now', k === i));
+  const el = document.querySelector('.tipline.now'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+/* ---------- Austausch mit Claude ---------- */
+function coachPrompt() {
+  const open = S.mistakes.filter(m => !m.mastered).sort((a, b) => b.count - a.count || (b.lastDate || '').localeCompare(a.lastDate || '')).slice(0, 50);
+  const topics = [...new Set(S.sessions.slice().reverse().flatMap(s => s.topics || []))].slice(0, 20);
+  const words = S.words.slice(-20).map(w => w.en);
+  const level = (S.sessions.slice().reverse().find(s => s.level) || {}).level;
+  return `Du bist mein Englischcoach. Fasse meine Fehler unten nach Prinzipien zusammen und schreibe mir einen gesprochenen Coaching-Text. Antworte NUR mit dem Block, genau in diesem Format:
+
+=== ENGLISH-TIPPS ===
+[Struktur]
+<Prinzip auf Deutsch> | <Formel, z. B. Subjekt + Verb + Objekt> | <neuer englischer Beispielsatz aus meiner Welt> | <mein falscher Satz> | <korrigierter Satz>
+
+[Tipps]
+<Coaching-Text auf Englisch, ein Satz pro Zeile>
+REPEAT: <Satz, den ich nachsprechen soll>
+=== ENDE ===
+
+Regeln:
+- [Struktur]: 3 bis 8 Prinzipien, das wichtigste zuerst. Kein | innerhalb der Texte.
+- [Tipps]: 25 bis 45 Zeilen, wird von einer Computerstimme vorgelesen. Freundlich, einfaches Englisch, keine Emojis, keine Klammern, keine Aufzählungszeichen.
+- Geh in [Tipps] die Prinzipien der Reihe nach durch: kurz erklären, meinen Fehler verbessern, dann 2 bis 3 neue Beispielsätze als REPEAT-Zeilen.
+- Die Beispielsätze sollen aus meiner Erfahrungswelt kommen (Themen unten).
+
+Meine Themen: ${topics.join(', ') || 'Alltag'}
+Mein Niveau: ${level || 'unbekannt'}
+Meine neuen Wörter: ${words.join(', ') || '-'}
+
+Meine Fehler (falsch | richtig | Erklärung | Kategorie | Anzahl):
+${open.map(m => [m.wrong, m.right, m.note, m.category, m.count + 'x'].join(' | ')).join('\n')}`;
+}
+const COACH_RE = /=+\s*ENGLISH[- ]TIPPS\s*=+([\s\S]*?)(?:=+\s*(?:ENDE|END)\s*=+|(?==+\s*ENGLISH[- ])|$)/i;
+function parseCoach(text) {
+  const m = text.replace(/\r/g, '').match(COACH_RE); if (!m) return null;
+  const out = { date: today(), principles: [], script: [] }; let sec = '';
+  m[1].split('\n').forEach(line => {
+    const l = line.replace(/\*\*/g, '').replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim(); if (!l || l.startsWith('```')) return;
+    const h = l.match(/^(?:\[|#+)\s*(struktur|tipps)\s*\]?\s*:?$/i);
+    if (h) { sec = h[1].toLowerCase(); return; }
+    if (sec === 'struktur') { const p = l.split('|').map(x => x.trim()); if (p.length >= 3) out.principles.push({ title: p[0], formula: p[1], ex: p[2], wrong: p[3] || '', right: p[4] || '' }); }
+    if (sec === 'tipps') { const r = l.match(/^REPEAT\s*:\s*(.+)$/i); out.script.push({ t: r ? r[1] : l, rep: !!r }); }
+  });
+  return out.principles.length || out.script.length ? out : null;
+}
+function importCoach(text) {
+  const c = parseCoach(text);
+  if (!c) { toast('Ich konnte keinen Tipps-Block erkennen'); return false; }
+  S.coach = c; source = 'claude'; save();
+  toast(`✅ ${c.principles.length} Prinzipien und ${c.script.length} Tipp-Zeilen übernommen`);
+  return true;
 }
 
 /* ================= Statistik ================= */
@@ -1015,19 +1359,28 @@ function barChart(el, bars, goal) {
 
 /* ================= Navigation & Events ================= */
 function go(v) {
+  stopTips(); $('startMenu').open = false;
+  const tab = v === 'structure' || v === 'tips' ? 'start' : v;
   document.querySelectorAll('section.view').forEach(s => s.classList.toggle('active', s.id === 'v-' + v));
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.v === tab));
   if (v === 'learn') startLearn();
   if (v === 'settings') fillSettings();
   if (v === 'stats') renderStats();
+  if (v === 'structure') renderStructure();
+  if (v === 'tips') renderTips();
   window.scrollTo(0, 0);
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
 $('btnSettings').onclick = () => go('settings');
 
 document.addEventListener('click', e => {
+  if (!e.target.closest('#startMenu')) $('startMenu').open = false;
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.say) { speak(t.dataset.say); return; }
+  if (t.dataset.go) { go(t.dataset.go); return; }
+  if (t.dataset.src) { source = t.dataset.src; $('v-tips').classList.contains('active') ? renderTips() : renderStructure(); return; }
+  if ('coachcopy' in t.dataset) { S.mistakes.some(m => !m.mastered) ? copy(coachPrompt(), '📋 Prompt kopiert, jetzt in Claude einfügen') : toast('Noch keine offenen Fehler zum Zusammenfassen'); return; }
+  if (t.dataset.coachimport) { const ta = $(t.dataset.coachimport); if (importCoach(ta.value)) { ta.value = ''; go($('v-tips').classList.contains('active') ? 'tips' : 'structure'); } return; }
   if (t.dataset.del) { const w = S.words.find(x => x.id === t.dataset.del); if (w && confirm(`„${w.en}“ löschen?`)) { S.words = S.words.filter(x => x !== w); save(); render(); } }
   if (t.dataset.edit) editWord(t.dataset.edit);
   if (t.dataset.master) { const m = S.mistakes.find(x => x.id === t.dataset.master); m.mastered = true; m.masteredDate = today(); act(today()).mistakesFixed++; save(); render(); checkMilestones(); toast('🏅 Ausgemerzt!'); }
