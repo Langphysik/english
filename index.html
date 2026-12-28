@@ -1124,13 +1124,15 @@ function milestoneDefs() {
   const M = [];
   const add = (id, e, title, val, goal) => M.push({ id, e, title, val: Math.min(val, goal), goal, done: val >= goal });
   add('s1', '🎤', 'Erstes Gespräch', t.sessions, 1);
-  [10, 25, 50, 100].forEach(n => add('s' + n, n >= 50 ? '🎙️' : '💬', `${n} Gespräche`, t.sessions, n));
-  [3, 7, 14, 30, 60, 100, 365].forEach(n => add('st' + n, n >= 30 ? '🌋' : '🔥', `${n} Tage Streak`, st.best, n));
-  [60, 300, 600, 1200, 3000, 6000].forEach(n => add('m' + n, '⏱️', n >= 60 ? `${n / 60} Std. gesprochen` : `${n} min`, t.minutes, n));
-  [25, 50, 100, 250, 500, 1000].forEach(n => add('w' + n, n >= 500 ? '📖' : '📚', `${n} Wörter`, t.words, n));
-  [10, 50, 100, 300].forEach(n => add('k' + n, '🧠', `${n} Wörter sitzen`, t.known, n));
-  [100, 500, 1000, 5000].forEach(n => add('r' + n, '🔁', `${n} Wiederholungen`, t.reviews, n));
-  [1, 10, 25, 50].forEach(n => add('f' + n, '🏅', n === 1 ? 'Erster Fehler ausgemerzt' : `${n} Fehler ausgemerzt`, t.fixed, n));
+  // Feste Stufen, danach geht es in gleichen Schritten endlos weiter
+  const steps = (list, step, val) => { const r = list.slice(); while (r[r.length - 1] <= val) r.push(r[r.length - 1] + step); return r; };
+  steps([10, 25, 50, 100, 150, 200, 300, 400, 500], 100, t.sessions).forEach(n => add('s' + n, n >= 50 ? '🎙️' : '💬', `${nf(n)} Gespräche`, t.sessions, n));
+  steps([3, 7, 14, 30, 60, 100, 150, 200, 300, 365, 500], 100, st.best).forEach(n => add('st' + n, n >= 30 ? '🌋' : '🔥', `${nf(n)} Tage Streak`, st.best, n));
+  steps([60, 300, 600, 1200, 3000, 6000, 9000, 12000, 18000], 6000, t.minutes).forEach(n => add('m' + n, '⏱️', `${nf(n / 60)} Std. gesprochen`, t.minutes, n));
+  steps([25, 50, 100, 250, 500, 1000, 1500, 2000, 3000], 1000, t.words).forEach(n => add('w' + n, n >= 500 ? '📖' : '📚', `${nf(n)} Wörter`, t.words, n));
+  steps([10, 50, 100, 300, 500, 750, 1000], 500, t.known).forEach(n => add('k' + n, '🧠', `${nf(n)} Wörter sitzen`, t.known, n));
+  steps([100, 500, 1000, 2500, 5000, 7500, 10000], 5000, t.reviews).forEach(n => add('r' + n, '🔁', `${nf(n)} Wiederholungen`, t.reviews, n));
+  steps([1, 10, 25, 50, 100, 150, 200, 300, 400, 500], 100, t.fixed).forEach(n => add('f' + n, n >= 100 ? '🏆' : '🏅', n === 1 ? 'Erster Fehler ausgemerzt' : `${nf(n)} Fehler ausgemerzt`, t.fixed, n));
   return M;
 }
 function checkMilestones() {
