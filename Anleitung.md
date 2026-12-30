@@ -48,6 +48,7 @@ Die App läuft danach auch offline. Nach einem Update einmal öffnen, schließen
 2. Am Ende den Prompt aus `Prompt.md` (oder aus der App, Tab **Import**, „Prompt kopieren“) in den Chat schicken.
 3. Die Antwort kopieren, in der App unter **Import** einfügen, **Prüfen**, dann **Übernehmen**.
 4. Täglich im Tab **Lernen** die fälligen Karten wiederholen. Dort kannst du auch auf **Fehler** umschalten und deine Fehler üben. Ein Fehler gilt als ausgemerzt, wenn du ihn dreimal hintereinander richtig weißt.
+   Unter **Eigene** kannst du selbst Wörter und Sätze eintippen und sofort üben. Sie kommen danach auch in die normale Wiederholung unter **Wörter**.
 5. Im Tab **Erfolge** siehst du Aktivität, Wortschatz-Kurve, Minuten pro Woche und Meilensteine.
 
 **Meine Auswertung** (Aufklappmenü oben auf der Startseite):

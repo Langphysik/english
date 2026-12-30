@@ -329,6 +329,7 @@ details.menu[open] > summary::after { transform: rotate(180deg); }
         <div class="seg" id="learnMode">
           <button data-m="words" class="on">Wörter</button>
           <button data-m="mistakes">Fehler</button>
+          <button data-m="own">Eigene</button>
         </div>
       </div>
       <div class="row" style="margin-top:10px" id="dirRow">
@@ -340,7 +341,26 @@ details.menu[open] > summary::after { transform: rotate(180deg); }
         </div>
       </div>
     </div>
+    <div class="card" id="ownForm" style="display:none">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Selbst eintippen</h2>
+        <div class="seg" id="ownKind">
+          <button type="button" data-k="word" class="on">Wort</button>
+          <button type="button" data-k="sentence">Satz</button>
+        </div>
+      </div>
+      <form id="ownAdd" autocomplete="off">
+        <label class="f" for="ownEn" id="ownEnLbl">Englisches Wort</label><input type="text" id="ownEn" lang="en" autocapitalize="off">
+        <label class="f" for="ownDe">Deutsche Übersetzung</label><input type="text" id="ownDe" lang="de">
+        <div id="ownExRow"><label class="f" for="ownEx">Beispielsatz (optional)</label><input type="text" id="ownEx" lang="en"></div>
+        <div class="row end" style="margin-top:10px"><button class="primary" type="submit">Hinzufügen</button></div>
+      </form>
+    </div>
     <div class="card" id="learnBox"></div>
+    <div class="card" id="ownListCard" style="display:none">
+      <h2 id="ownTitle">Meine Einträge</h2>
+      <ul class="list" id="ownList"></ul>
+    </div>
   </section>
 
   <!-- WÖRTER -->
@@ -676,6 +696,9 @@ function status(w) {
   if (w.interval >= 21) return 'known';
   return 'learning';
 }
+const isSentence = w => w.kind === 'sentence';
+const isOwn = w => !!w.own || !w.sessionId; // selbst eingetippt (oder ein importiertes Wort, das nochmal eingetippt wurde)
+const vocab = () => S.words.filter(w => !isSentence(w)); // Sätze zählen nicht als Wörter
 const STATUS_TXT = { new: 'neu', learning: 'lernend', known: 'sitzt' };
 function schedule(w, grade) { // 0 nochmal, 1 schwer, 2 gut, 3 leicht
   const t = today();
@@ -697,13 +720,18 @@ function dueWords() {
   const fresh = S.words.filter(w => !w.reps && !w.lapses && !(w.due && w.due > t)).sort((a, b) => a.added.localeCompare(b.added)).slice(0, room);
   return due.concat(fresh);
 }
+function dueOwn() { // eigene Karten ohne Tageslimit: neue kann man sofort üben
+  const t = today();
+  return S.words.filter(w => isOwn(w) && (!w.due || w.due <= t));
+}
 
 /* ================= Lernen ================= */
 let learnMode = 'words', dir = 'en', queue = [], cur = null, revealed = false, sessionDone = 0;
 function startLearn() {
   revealed = false;
-  if (learnMode === 'words') {
-    queue = shuffle(dueWords());
+  S.words.forEach(w => { delete w._extra; }); // Reste einer abgebrochenen Extra-Runde
+  if (learnMode !== 'mistakes') {
+    queue = shuffle(learnMode === 'own' ? dueOwn() : dueWords());
   } else {
     queue = shuffle(S.mistakes.filter(m => !m.mastered)).sort((a, b) => b.count - a.count).slice(0, 10);
   }
@@ -711,20 +739,21 @@ function startLearn() {
   next();
 }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function next() { cur = queue.shift() || null; revealed = false; if (cur && learnMode === 'words') cur._dir = dir === 'mix' ? (Math.random() < .5 ? 'en' : 'de') : dir; drawLearn(); }
+function next() { cur = queue.shift() || null; revealed = false; if (cur && learnMode !== 'mistakes') cur._dir = dir === 'mix' ? (Math.random() < .5 ? 'en' : 'de') : dir; drawLearn(); }
 function drawLearn() {
   const box = $('learnBox');
-  $('dirRow').style.display = learnMode === 'words' ? 'flex' : 'none';
+  $('dirRow').style.display = learnMode !== 'mistakes' ? 'flex' : 'none';
+  $('ownForm').style.display = $('ownListCard').style.display = learnMode === 'own' ? 'block' : 'none';
   if (!cur) {
     const a = S.activity[today()];
     const r = a ? a.reviews : 0;
-    if (learnMode === 'words') {
-      const any = S.words.length;
+    if (learnMode !== 'mistakes') {
+      const own = learnMode === 'own', pool = own ? S.words.filter(isOwn) : S.words, any = pool.length;
       box.innerHTML = `<div class="empty"><div class="e">${any ? '🎉' : '📭'}</div>
-        <p><strong>${any ? (sessionDone ? 'Geschafft! Alles für heute wiederholt.' : 'Gerade ist nichts fällig.') : 'Noch keine Wörter.'}</strong></p>
-        <p>${any ? `Heute ${r} Wiederholungen. ${nextDueTxt()}` : 'Importiere dein erstes Gespräch, dann geht es los.'}</p>
-        ${any ? '<button id="btnExtra">Trotzdem üben (5 zufällige)</button>' : ''}</div>`;
-      if ($('btnExtra')) $('btnExtra').onclick = () => { queue = shuffle(S.words).slice(0, 5); queue.forEach(w => w._extra = true); next(); };
+        <p><strong>${any ? (sessionDone ? 'Geschafft! Alles für heute wiederholt.' : 'Gerade ist nichts fällig.') : own ? 'Noch keine eigenen Einträge.' : 'Noch keine Wörter.'}</strong></p>
+        <p>${any ? `Heute ${r} Wiederholungen. ${nextDueTxt(pool)}` : own ? 'Tippe oben ein Wort oder einen Satz ein, dann kannst du sofort üben.' : 'Importiere dein erstes Gespräch oder tippe unter „Eigene“ selbst etwas ein.'}</p>
+        ${any ? `<button id="btnExtra">Trotzdem üben (${own ? 'bis zu 10' : '5'} zufällige)</button>` : ''}</div>`;
+      if ($('btnExtra')) $('btnExtra').onclick = () => { queue = shuffle(pool).slice(0, own ? 10 : 5); queue.forEach(w => w._extra = true); next(); };
     } else {
       const open = S.mistakes.filter(m => !m.mastered).length;
       box.innerHTML = `<div class="empty"><div class="e">${open ? '💪' : '✨'}</div>
@@ -736,12 +765,12 @@ function drawLearn() {
     return;
   }
   const left = queue.length + 1;
-  if (learnMode === 'words') {
+  if (learnMode !== 'mistakes') {
     const w = cur, front = w._dir === 'en' ? w.en : (w.de || '—'), back = w._dir === 'en' ? (w.de || '—') : w.en;
     box.innerHTML = `<div class="muted small row" style="justify-content:space-between"><span>Noch ${left}</span><span class="tag ${status(w) === 'new' ? 'new' : ''}">${STATUS_TXT[status(w)]}</span></div>
       <div class="flash">
         <div class="muted small">${w._dir === 'en' ? 'Was heißt das auf Deutsch?' : 'Wie sagt man das auf Englisch?'}</div>
-        <div class="front">${esc(front)} ${w._dir === 'en' ? `<button class="speak" data-say="${esc(w.en)}">🔊</button>` : ''}</div>
+        <div class="front"${isSentence(w) ? ' style="font-size:22px"' : ''}>${esc(front)} ${w._dir === 'en' ? `<button class="speak" data-say="${esc(w.en)}">🔊</button>` : ''}</div>
         ${revealed ? `<div class="back">${esc(back)} ${w._dir === 'de' ? `<button class="speak" data-say="${esc(w.en)}">🔊</button>` : ''}</div>
           ${w.example ? `<div class="ex">„${esc(w.example)}“ <button class="speak" data-say="${esc(w.example)}">🔊</button></div>` : ''}
           <div class="rate">
@@ -771,9 +800,9 @@ function drawLearn() {
   box.querySelectorAll('[data-g]').forEach(b => b.onclick = () => rateWord(+b.dataset.g));
   box.querySelectorAll('[data-mg]').forEach(b => b.onclick = () => rateMistake(+b.dataset.mg));
 }
-function nextDueTxt() {
+function nextDueTxt(pool) {
   const t = today();
-  const f = S.words.filter(w => w.due && w.due > t).map(w => w.due).sort()[0];
+  const f = pool.filter(w => w.due && w.due > t).map(w => w.due).sort()[0];
   return f ? `Nächste Wiederholung: ${diffDays(t, f) === 1 ? 'morgen' : fmtShort(f)}.` : '';
 }
 function rateWord(g) {
@@ -1040,7 +1069,7 @@ function markLine(i) {
 function coachPrompt() {
   const open = S.mistakes.filter(m => !m.mastered).sort((a, b) => b.count - a.count || (b.lastDate || '').localeCompare(a.lastDate || '')).slice(0, 50);
   const topics = [...new Set(S.sessions.slice().reverse().flatMap(s => s.topics || []))].slice(0, 20);
-  const words = S.words.slice(-20).map(w => w.en);
+  const words = vocab().slice(-20).map(w => w.en);
   const level = (S.sessions.slice().reverse().find(s => s.level) || {}).level;
   return `Du bist mein Englischcoach. Fasse meine Fehler unten nach Prinzipien zusammen und schreibe mir einen gesprochenen Coaching-Text. Antworte NUR mit dem Block, genau in diesem Format:
 
@@ -1106,8 +1135,8 @@ function totals() {
   const minutes = S.sessions.reduce((a, s) => a + (s.minutes || 0), 0);
   const reviews = Object.values(S.activity).reduce((a, x) => a + (x.reviews || 0), 0);
   const fixed = S.mistakes.filter(m => m.mastered).length;
-  const known = S.words.filter(w => status(w) === 'known').length;
-  return { minutes, reviews, fixed, known, words: S.words.length, sessions: S.sessions.length, mistakes: S.mistakes.length };
+  const known = vocab().filter(w => status(w) === 'known').length;
+  return { minutes, reviews, fixed, known, words: vocab().length, sessions: S.sessions.length, mistakes: S.mistakes.length };
 }
 function xp() { const t = totals(); return t.minutes * 2 + t.words * 5 + t.reviews + t.fixed * 15 + t.known * 5; }
 const LEVELS = ['Starter', 'Explorer', 'Talker', 'Storyteller', 'Conversationalist', 'Debater', 'Wordsmith', 'Fluent Fox', 'Native-ish', 'Legend'];
@@ -1194,7 +1223,7 @@ function render() {
     : `<div class="empty"><div class="e">👋</div><p><strong>Willkommen!</strong></p><p>Führe ein Englischgespräch mit Claude, lass dir am Ende die Zusammenfassung geben und importiere sie.</p><button class="primary" id="btnFirst">Zum Import</button></div>`;
   if ($('btnFirst')) $('btnFirst').onclick = () => go('import');
 
-  renderWords(); renderMistakes(); renderStats();
+  renderWords(); renderOwn(); renderMistakes(); renderStats();
 }
 function motivation(st, t) {
   if (!t.sessions && !t.words) return 'Jedes Gespräch zählt. Fang heute an!';
@@ -1210,13 +1239,7 @@ function motivation(st, t) {
 }
 
 let wordFilter = 'all';
-function renderWords() {
-  const q = norm($('wordSearch').value);
-  let ws = S.words.slice().sort((a, b) => b.added.localeCompare(a.added) || a.en.localeCompare(b.en));
-  if (wordFilter !== 'all') ws = ws.filter(w => status(w) === wordFilter);
-  if (q) ws = ws.filter(w => norm(w.en + ' ' + w.de + ' ' + w.example).includes(q));
-  $('wordsTitle').textContent = `Wortsammlung (${S.words.length})`;
-  $('wordList').innerHTML = ws.length ? ws.map(w => `<li data-id="${w.id}">
+const wordItem = w => `<li data-id="${w.id}">
       <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
         <div><span class="w-en">${esc(w.en)}</span><button class="speak" data-say="${esc(w.en)}">🔊</button> – ${esc(w.de)}</div>
         <span class="tag ${status(w) === 'new' ? 'new' : status(w) === 'known' ? 'ok' : ''}">${STATUS_TXT[status(w)]}</span>
@@ -1224,7 +1247,20 @@ function renderWords() {
       ${w.example ? `<div class="w-ex">${esc(w.example)}</div>` : ''}
       <div class="muted small row" style="justify-content:space-between;margin-top:2px"><span>seit ${fmtShort(w.added)}${w.seen > 1 ? ` · ${w.seen}× begegnet` : ''}${w.due && w.reps ? ` · fällig ${fmtShort(w.due)}` : ''}</span>
       <span><button class="speak small" data-edit="${w.id}" title="Bearbeiten">✏️</button><button class="speak small" data-del="${w.id}" title="Löschen">🗑️</button></span></div>
-    </li>`).join('') : `<li class="empty">${S.words.length ? 'Keine Treffer.' : 'Noch keine Wörter. Sie kommen mit deinem ersten Import.'}</li>`;
+  </li>`;
+function renderWords() {
+  const q = norm($('wordSearch').value);
+  const all = vocab();
+  let ws = all.slice().sort((a, b) => b.added.localeCompare(a.added) || a.en.localeCompare(b.en));
+  if (wordFilter !== 'all') ws = ws.filter(w => status(w) === wordFilter);
+  if (q) ws = ws.filter(w => norm(w.en + ' ' + w.de + ' ' + w.example).includes(q));
+  $('wordsTitle').textContent = `Wortsammlung (${all.length})`;
+  $('wordList').innerHTML = ws.length ? ws.map(wordItem).join('') : `<li class="empty">${all.length ? 'Keine Treffer.' : 'Noch keine Wörter. Sie kommen mit deinem ersten Import.'}</li>`;
+}
+function renderOwn() {
+  const ws = S.words.filter(isOwn).reverse();
+  $('ownTitle').textContent = `Meine Einträge (${ws.length})`;
+  $('ownList').innerHTML = ws.length ? ws.map(wordItem).join('') : '<li class="empty">Noch nichts eingetippt.</li>';
 }
 let mistFilter = 'open';
 function renderMistakes() {
@@ -1265,7 +1301,7 @@ function renderStats() {
 
   // Wortschatz-Kurve
   const byDay = {};
-  S.words.forEach(w => byDay[w.added] = (byDay[w.added] || 0) + 1);
+  vocab().forEach(w => byDay[w.added] = (byDay[w.added] || 0) + 1);
   const days = Object.keys(byDay).sort();
   let cum = 0; const pts = days.map(d => ({ d, v: (cum += byDay[d]) }));
   if (pts.length && pts[pts.length - 1].d < t) pts.push({ d: t, v: cum });
@@ -1383,8 +1419,8 @@ document.addEventListener('click', e => {
   if (t.dataset.src) { source = t.dataset.src; $('v-tips').classList.contains('active') ? renderTips() : renderStructure(); return; }
   if ('coachcopy' in t.dataset) { S.mistakes.some(m => !m.mastered) ? copy(coachPrompt(), '📋 Prompt kopiert, jetzt in Claude einfügen') : toast('Noch keine offenen Fehler zum Zusammenfassen'); return; }
   if (t.dataset.coachimport) { const ta = $(t.dataset.coachimport); if (importCoach(ta.value)) { ta.value = ''; go($('v-tips').classList.contains('active') ? 'tips' : 'structure'); } return; }
-  if (t.dataset.del) { const w = S.words.find(x => x.id === t.dataset.del); if (w && confirm(`„${w.en}“ löschen?`)) { S.words = S.words.filter(x => x !== w); save(); render(); } }
-  if (t.dataset.edit) editWord(t.dataset.edit);
+  if (t.dataset.del) { const w = S.words.find(x => x.id === t.dataset.del); if (w && confirm(`„${w.en}“ löschen?`)) { S.words = S.words.filter(x => x !== w); queue = queue.filter(x => x !== w); save(); render(); if (learnMode === 'own') cur === w || !cur ? next() : drawLearn(); } }
+  if (t.dataset.edit) editWord(t.dataset.edit, t.closest('li'));
   if (t.dataset.master) { const m = S.mistakes.find(x => x.id === t.dataset.master); m.mastered = true; m.masteredDate = today(); act(today()).mistakesFixed++; save(); render(); checkMilestones(); toast('🏅 Ausgemerzt!'); }
   if (t.dataset.reopen) { const m = S.mistakes.find(x => x.id === t.dataset.reopen); m.mastered = false; m.streak = 0; save(); render(); }
   if (t.dataset.mdel) { const m = S.mistakes.find(x => x.id === t.dataset.mdel); if (m && confirm('Diesen Fehler löschen?')) { S.mistakes = S.mistakes.filter(x => x !== m); save(); render(); } }
@@ -1392,28 +1428,27 @@ document.addEventListener('click', e => {
     const s = S.sessions.find(x => x.id === t.dataset.sdel);
     if (s && confirm(`Gespräch vom ${fmtD(s.date)} löschen? Wörter und Fehler aus diesem Gespräch werden mit gelöscht.`)) {
       S.sessions = S.sessions.filter(x => x !== s);
-      S.words = S.words.filter(w => w.sessionId !== s.id);
+      S.words = S.words.filter(w => w.sessionId !== s.id || w.own);
       S.mistakes = S.mistakes.filter(m => m.sessionId !== s.id);
       const a = S.activity[s.date]; if (a) a.minutes = Math.max(0, a.minutes - s.minutes);
       save(); render();
     }
   }
 });
-function editWord(id) {
+function editWord(id, li) {
   const w = S.words.find(x => x.id === id); if (!w) return;
-  const li = document.querySelector(`#wordList li[data-id="${id}"]`);
   li.innerHTML = `<label class="f">Englisch</label><input type="text" value="${esc(w.en)}" class="e-en">
     <label class="f">Deutsch</label><input type="text" value="${esc(w.de)}" class="e-de">
-    <label class="f">Beispiel</label><input type="text" value="${esc(w.example)}" class="e-ex">
+    <div${isSentence(w) ? ' style="display:none"' : ''}><label class="f">Beispiel</label><input type="text" value="${esc(w.example)}" class="e-ex"></div>
     <div class="row end" style="margin-top:8px"><button class="e-cancel">Abbrechen</button><button class="primary e-save">Speichern</button></div>`;
-  li.querySelector('.e-cancel').onclick = renderWords;
-  li.querySelector('.e-save').onclick = () => { w.en = li.querySelector('.e-en').value.trim() || w.en; w.de = li.querySelector('.e-de').value.trim(); w.example = li.querySelector('.e-ex').value.trim(); save(); renderWords(); };
+  li.querySelector('.e-cancel').onclick = () => { renderWords(); renderOwn(); };
+  li.querySelector('.e-save').onclick = () => { w.en = li.querySelector('.e-en').value.trim() || w.en; w.de = li.querySelector('.e-de').value.trim(); w.example = li.querySelector('.e-ex').value.trim(); save(); renderWords(); renderOwn(); if (cur === w) drawLearn(); };
 }
 function segs(id, attr, cb) {
   $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cb(b.dataset[attr]); });
 }
 segs('learnMode', 'm', m => { learnMode = m; startLearn(); });
-segs('dirSeg', 'd', d => { dir = d; if (cur && learnMode === 'words') { cur._dir = d === 'mix' ? (Math.random() < .5 ? 'en' : 'de') : d; revealed = false; drawLearn(); } });
+segs('dirSeg', 'd', d => { dir = d; if (cur && learnMode !== 'mistakes') { cur._dir = d === 'mix' ? (Math.random() < .5 ? 'en' : 'de') : d; revealed = false; drawLearn(); } });
 segs('wordFilter', 'f', f => { wordFilter = f; renderWords(); });
 segs('mistFilter', 'f', f => { mistFilter = f; renderMistakes(); });
 $('wordSearch').addEventListener('input', renderWords);
@@ -1439,6 +1474,37 @@ $('btnAddWord').onclick = () => {
   save(); render(); checkMilestones();
   $('addEn').value = $('addDe').value = $('addEx').value = '';
   toast(`➕ „${en}“ hinzugefügt`);
+};
+
+/* ---------- Eigene Wörter & Sätze ---------- */
+let ownKind = 'word';
+segs('ownKind', 'k', k => {
+  ownKind = k;
+  $('ownEnLbl').textContent = k === 'sentence' ? 'Englischer Satz' : 'Englisches Wort';
+  $('ownExRow').style.display = k === 'sentence' ? 'none' : 'block';
+  $('ownEn').focus();
+});
+$('ownAdd').onsubmit = e => {
+  e.preventDefault();
+  const en = $('ownEn').value.trim(), de = $('ownDe').value.trim(), sentence = ownKind === 'sentence', ex = sentence ? '' : $('ownEx').value.trim();
+  if (!en) { $('ownEn').focus(); return toast(sentence ? 'Bitte den englischen Satz eingeben' : 'Bitte das englische Wort eingeben'); }
+  if (!de) { $('ownDe').focus(); return toast('Bitte auch die deutsche Übersetzung eingeben'); }
+  let w = S.words.find(x => norm(x.en) === norm(en));
+  if (w && isOwn(w)) return toast('Das hast du schon eingetragen');
+  if (w) { // schon importiert: Lernstand behalten, nur zu den eigenen dazunehmen
+    w.own = true; if (!w.de) w.de = de; if (!w.example) w.example = ex;
+    toast('War schon in deiner Sammlung, ist jetzt auch bei „Eigene“');
+  } else {
+    w = newCard(en, de, ex); w.own = true;
+    if (sentence) w.kind = 'sentence'; else act(today()).words++;
+    S.words.push(w);
+    toast(sentence ? '➕ Satz hinzugefügt' : `➕ „${en}“ hinzugefügt`);
+  }
+  save(); render(); checkMilestones();
+  $('ownEn').value = $('ownDe').value = $('ownEx').value = '';
+  if (!w.due || w.due <= today()) queue.push(w);
+  if (cur) drawLearn(); else next();
+  $('ownEn').focus();
 };
 
 /* ---------- Einstellungen & Backup ---------- */
